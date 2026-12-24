@@ -22,14 +22,13 @@ export function grabHudElements() {
   };
 }
 
-const COMPASS_POINTS = ['U', 'TL', 'T', 'TG', 'S', 'BD', 'B', 'BL'];
+const COMPASS_POINTS = ['N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW'];
 export function compassPointFor(heading) {
   const normalized = ((heading % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2);
   return COMPASS_POINTS[Math.round(normalized / (Math.PI / 4)) % 8];
 }
 export function windNameFor(angle) {
-  return 'Angin ' + compassPointFor(angle).toLowerCase()
-    .replace('u', 'utara').replace('s', 'selatan').replace('t', 'timur').replace('b', 'barat');
+  return 'Wind ' + compassPointFor(angle);
 }
 
 export function showToast(hud, message, seconds = 2.6) {
@@ -64,9 +63,9 @@ export function updateHud(hud, state, stations, wind) {
   const lit = stations.filter((entry) => entry.lit).length;
   hud.stormTimer.textContent = formatStormClock(state.stormSeconds);
   hud.stormTimer.style.color = state.stormSeconds < 60 ? '#ff9d8a' : '#fff3cf';
-  hud.litCount.textContent = 'Mercusuar ' + lit + '/9';
-  hud.score.textContent = 'Penemuan ' + state.foundLandmarks.size + '/6 · Poin ' + state.points
-    + (state.mode === 'boat' ? ' · Berlayar' : ' · Jalan kaki');
+  hud.litCount.textContent = 'Lighthouses ' + lit + '/9';
+  hud.score.textContent = 'Discoveries ' + state.foundLandmarks.size + '/6 · Points ' + state.points
+    + (state.mode === 'boat' ? ' · Sailing' : ' · On foot');
   hud.fuelValue.textContent = Math.round(state.boat.fuel) + '%';
   hud.fuelBar.style.width = state.boat.fuel + '%';
   hud.fuelBar.style.background = state.boat.fuel < 22
@@ -75,11 +74,11 @@ export function updateHud(hud, state, stations, wind) {
   hud.windLine.textContent = windNameFor(wind.angle);
   const target = stations[state.targetIndex];
   if (target && !target.lit) {
-    hud.taskTitle.textContent = 'Tugas: ' + target.island.name;
-    hud.objective.textContent = 'Nyalakan mercusuar ' + target.island.name;
+    hud.taskTitle.textContent = 'Task: ' + target.island.name;
+    hud.objective.textContent = 'Light the ' + target.island.name + ' lighthouse';
   } else if (lit >= 9) {
-    hud.taskTitle.textContent = 'Semua mercusuar menyala!';
-    hud.objective.textContent = 'Sembilan beam menyapu laut';
+    hud.taskTitle.textContent = 'All 9 lighthouses lit!';
+    hud.objective.textContent = 'Nine beams sweep the sea';
   }
   const stage = state.taskStage;
   const order = ['can', 'fill', 'wheel', 'beam'];
@@ -87,7 +86,7 @@ export function updateHud(hud, state, stations, wind) {
   order.forEach((key, i) => {
     hud.checks[key].className = i < stageIndex ? 'done' : (i === stageIndex ? 'active' : '');
   });
-  hud.checks.wheel.textContent = 'Putar roda penyala'
+  hud.checks.wheel.textContent = 'Crank the ignition wheel'
     + (target && target.wheelHits > 0 ? ' (' + target.wheelHits + '/3)' : '');
   hud.progressBar.style.width = Math.round(state.taskProgress * 100) + '%';
   drawArchipelagoMap(hud.minimap, state, stations, { worldRadius: 400 });
@@ -98,14 +97,14 @@ export function updateHud(hud, state, stations, wind) {
 
 export function showResultScreen(hud, won, state, stations) {
   const lit = stations.filter((entry) => entry.lit).length;
-  hud.resultKicker.textContent = won ? 'BADAI DITAHAN CAHAYA' : 'BADAI TIBA';
-  hud.resultTitle.textContent = lit + '/9 MERCUSUAR MENYALA';
+  hud.resultKicker.textContent = won ? 'THE STORM HELD BACK BY LIGHT' : 'THE STORM ARRIVES';
+  hud.resultTitle.textContent = lit + '/9 LIGHTHOUSES LIT';
   hud.resultBody.textContent = won
-    ? 'Sembilan beam menyapu laut dan memandu setiap kapal pulang. Kepulauan aman malam ini.'
-    : 'Badai menelan horizon sebelum semua beam menyala. Mercusuar yang gelap menunggu penjaganya.';
-  hud.resultStats.innerHTML = 'Poin ' + state.points + ' · Penemuan ' + state.foundLandmarks.size + '/6'
-    + '<br>Sisa badai ' + formatStormClock(state.stormSeconds)
-    + ' · Bahan bakar ' + Math.round(state.boat.fuel) + '%';
+    ? 'Nine beams sweep the sea and guide every ship home. The archipelago is safe tonight.'
+    : 'The storm swallowed the horizon before every beam was lit. The dark lighthouses wait for their keeper.';
+  hud.resultStats.innerHTML = 'Points ' + state.points + ' · Discoveries ' + state.foundLandmarks.size + '/6'
+    + '<br>Storm left ' + formatStormClock(state.stormSeconds)
+    + ' · Boat fuel ' + Math.round(state.boat.fuel) + '%';
   hud.result.classList.remove('hidden');
 }
 

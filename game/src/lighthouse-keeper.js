@@ -3,8 +3,8 @@
 import * as THREE from 'three';
 import { addMesh, standardMaterial } from './world-archipelago.js';
 
-const COAT = 0x14586b;
-const COAT_DARK = 0x0e4256;
+const COAT = 0x1a7a8c;
+const COAT_DARK = 0x12586e;
 const TRIM = 0xffd166;
 const SKIN = 0xe8b48c;
 const SCARF = 0xd94f3d;
@@ -243,7 +243,7 @@ export function buildKeeper() {
     body, head, leftArm, rightArm, leftLeg, rightLeg, carriedCan,
     lantern: rightArm.userData.lantern, scarfTail, walkPhase: 0,
   };
-  keeper.scale.setScalar(1.14);
+  keeper.scale.setScalar(1.26);
   return keeper;
 }
 

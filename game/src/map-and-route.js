@@ -6,7 +6,7 @@ import { ISLAND_NAMES, LANDMARKS, islandCenter, islandRadius } from './world-arc
 export function buildGlowingRoute(scene) {
   const group = new THREE.Group();
   const dots = [];
-  const dotGeometry = new THREE.SphereGeometry(0.62, 12, 10);
+  const dotGeometry = new THREE.SphereGeometry(0.85, 12, 10);
   for (let i = 0; i < 42; i++) {
     const material = new THREE.MeshBasicMaterial({
       color: 0xffd166, transparent: true, opacity: 0.9, depthWrite: false,
@@ -71,13 +71,16 @@ export function updateGlowingRoute(route, from, target, time, preferStrait) {
     chevron.position.set(point.x, 1.15, point.z);
     chevron.lookAt(ahead.x, 1.15, ahead.z);
     chevron.rotateX(Math.PI / 2);
-    chevron.visible = false;
+    chevron.visible = true;
+    const chevronScale = 1.15 + Math.sin(time * 5 - i) * 0.18;
+    chevron.scale.setScalar(chevronScale);
   });
   route.targetRing.position.set(target.x, 1.0 + Math.sin(time * 2.4) * 0.3, target.z);
   const ringScale = 1 + Math.sin(time * 2.4) * 0.10;
   route.targetRing.scale.set(ringScale, ringScale, 1);
   route.beamOfLight.position.set(target.x, 45, target.z);
-  route.beamOfLight.visible = false;
+  route.beamOfLight.visible = true;
+  route.beamOfLight.material.opacity = 0.055 + Math.sin(time * 2.8) * 0.02;
 }
 
 function worldToMap(x, z, size, worldRadius) {
@@ -124,19 +127,27 @@ export function drawArchipelagoMap(canvas, state, stations, options = {}) {
     ctx.fillStyle = '#f4ecd8';
     ctx.font = '900 15px Trebuchet MS, sans-serif';
     ctx.textAlign = 'center';
-    ctx.fillText('GUNUNG BERAPI', vx, vy + 78 * scale + 16);
+    ctx.fillText('VOLCANO', vx, vy + 78 * scale + 16);
   }
   if (state.routeFrom && state.routeTo) {
     const curve = routeCurvePoints(state.routeFrom, state.routeTo, state.preferStrait);
+    const traceRoute = () => {
+      ctx.beginPath();
+      for (let i = 0; i <= 40; i++) {
+        const point = curve.getPoint(i / 40);
+        const [mx, my] = toMap(point.x, point.z);
+        if (i === 0) ctx.moveTo(mx, my); else ctx.lineTo(mx, my);
+      }
+    };
+    ctx.strokeStyle = 'rgba(255,255,255,0.85)';
+    ctx.lineWidth = options.labels ? 9 : 5;
+    ctx.setLineDash([]);
+    traceRoute();
+    ctx.stroke();
     ctx.strokeStyle = '#ffd166';
     ctx.lineWidth = options.labels ? 5 : 3;
     ctx.setLineDash([11, 8]);
-    ctx.beginPath();
-    for (let i = 0; i <= 40; i++) {
-      const point = curve.getPoint(i / 40);
-      const [mx, my] = toMap(point.x, point.z);
-      if (i === 0) ctx.moveTo(mx, my); else ctx.lineTo(mx, my);
-    }
+    traceRoute();
     ctx.stroke();
     ctx.setLineDash([]);
   }
@@ -167,8 +178,11 @@ export function drawArchipelagoMap(canvas, state, stations, options = {}) {
       ctx.font = '800 15px Trebuchet MS, sans-serif';
       ctx.shadowColor = 'rgba(8,4,32,0.9)';
       ctx.shadowBlur = 4;
-      const labelY = (index === 5 || index === 6) ? my - radiusPx - 13 : my + radiusPx + 15;
-      ctx.fillText(ISLAND_NAMES[index], mx, labelY);
+      const labelAbove = index === 5 || index === 6;
+      const labelY = labelAbove ? my - radiusPx - 12 : my + radiusPx + 16;
+      const labelOffsets = { 2: 18, 4: 20, 5: -22, 6: -14, 7: -18 };
+      const labelX = mx + (labelOffsets[index] || 0);
+      ctx.fillText(ISLAND_NAMES[index], labelX, labelY);
       ctx.shadowBlur = 0;
     }
   });
@@ -198,7 +212,7 @@ export function drawArchipelagoMap(canvas, state, stations, options = {}) {
   ctx.fillStyle = '#ff9d8a';
   ctx.font = '900 ' + (options.labels ? 16 : 11) + 'px Trebuchet MS, sans-serif';
   ctx.textAlign = 'center';
-  ctx.fillText('▼ BADAI ▼', width / 2, stormY - 2 + state.stormProgress * 40);
+  ctx.fillText('▼ STORM ▼', width / 2, stormY - 2 + state.stormProgress * 40);
   const [px, py] = toMap(state.playerPosition.x, state.playerPosition.z);
   ctx.save();
   ctx.translate(px, py);
@@ -218,6 +232,6 @@ export function drawArchipelagoMap(canvas, state, stations, options = {}) {
   ctx.fillStyle = '#f4ecd8';
   ctx.font = '900 14px Trebuchet MS, sans-serif';
   ctx.textAlign = 'center';
-  ctx.fillText('U', ox + 18, oy + 20);
+  ctx.fillText('N', ox + 18, oy + 20);
   ctx.fillText('S', width / 2, oy + size - 8);
 }

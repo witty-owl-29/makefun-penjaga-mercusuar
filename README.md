@@ -2,23 +2,23 @@
 [![rank](https://make.fun/badge/best-open-world-game-20261224-0000/witty-owl-29/makefun-penjaga-mercusuar/rank.svg)](https://make.fun/bounty/best-open-world-game-20261224-0000/leaderboard?utm_source=github&utm_medium=readme&utm_campaign=best-open-world-game-20261224-0000)
 [![reward](https://make.fun/badge/best-open-world-game-20261224-0000/witty-owl-29/makefun-penjaga-mercusuar/reward.svg)](https://make.fun/bounty/best-open-world-game-20261224-0000?utm_source=github&utm_medium=readme&utm_campaign=best-open-world-game-20261224-0000)
 
-# PENJAGA MERCUSUAR — 9 Mercusuar · 1 Kepulauan · 1 Badai · Perahu + Jalan Kaki
+# PENJAGA MERCUSUAR — 9 Lighthouses · 9 Islands · 6 Landmarks · 1 Volcano · 1 Storm · Sail + On Foot
 
-Open world 3D untuk bounty make.fun
+A 3D open world for the make.fun bounty
 [best-open-world-game-20261224-0000](https://make.fun/bounty/best-open-world-game-20261224-0000).
-Penjaga mercusuar menyeberangi kepulauan cincin mengelilingi gunung berapi saat
-senja teal-ungu: jalan kaki di 9 pulau, berlayar antar pulau mengikuti rute
-bercahaya di air, ambil jeriken, isi tangki, putar roda penyala, dan buat
-sembilan beam menyapu laut sebelum badai tiba.
+The lighthouse keeper crosses a ring of nine islands around a volcano at
+teal-purple dusk: walk each island on foot, sail between them along the
+glowing route on the water, carry the fuel can, fill the tank, crank the
+ignition wheel, and set nine beams sweeping the sea before the storm arrives.
 
-## Cara main
+## How to play
 
-- **WASD** jalan kaki / berlayar, **mouse seret** kamera, **Shift** lari / layar penuh
-- **E** naik-turun perahu, ambil jeriken, tahan untuk mengisi tangki,
-  tekan saat jarum roda di zona hijau (3x)
-- **M** peta besar + rute, **P** jeda, **H** bantuan, **N** suara
-- Sistem: bahan bakar perahu + depot, angin berubah, arus selat sempit vs rute
-  luar aman, penemuan landmark bernama, timer badai, menang/kalah + ulang
+- **WASD** walk / sail, **mouse drag** camera, **Shift** run / full sail
+- **E** board or leave the boat, take the fuel can, hold to fill the tank,
+  press in the green zone (3x) to crank the wheel
+- **M** big map + route, **P** pause, **H** help, **N** sound
+- Systems: boat fuel + depots, shifting wind, narrow-strait current vs the
+  safer outer route, named landmark discoveries, storm timer, win/lose + restart
 
 ## Struktur
 

@@ -4,6 +4,7 @@ import * as THREE from 'three';
 import {
   resetSeed, buildSkyDome, buildStars, buildSea, buildArchipelago, buildVolcano,
   buildCloudLayer, buildBuoysAndBirds, buildDistantMountains, buildLandmarkMarkers,
+  buildDistantSailboats,
   groundHeightAt, islandCenter,
 } from './world-archipelago.js';
 import { buildKeeper, animateKeeper } from './lighthouse-keeper.js';
@@ -25,16 +26,16 @@ renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.35));
 renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
-renderer.toneMappingExposure = 1.30;
+renderer.toneMappingExposure = 1.52;
 renderer.outputColorSpace = THREE.SRGBColorSpace;
 
 const scene = new THREE.Scene();
-scene.fog = new THREE.Fog(0x45307e, 430, 1350);
+scene.fog = new THREE.Fog(0x4a5a9e, 520, 1600);
 const camera = new THREE.PerspectiveCamera(55, 16 / 9, 0.1, 3200);
 
-const hemisphere = new THREE.HemisphereLight(0x9a86e8, 0x1a6b74, 1.30);
+const hemisphere = new THREE.HemisphereLight(0xb8a8f0, 0x2a9a94, 1.85);
 scene.add(hemisphere);
-const sunLight = new THREE.DirectionalLight(0xffc49a, 2.35);
+const sunLight = new THREE.DirectionalLight(0xffd2a8, 3.10);
 sunLight.position.set(-420, 190, -260);
 sunLight.castShadow = true;
 sunLight.shadow.mapSize.set(1536, 1536);
@@ -46,7 +47,7 @@ sunLight.shadow.camera.far = 1100;
 sunLight.shadow.bias = -0.0006;
 scene.add(sunLight);
 scene.add(sunLight.target);
-const tealFill = new THREE.DirectionalLight(0x37c8b8, 0.75);
+const tealFill = new THREE.DirectionalLight(0x4fe0cc, 1.15);
 tealFill.position.set(300, 140, 380);
 scene.add(tealFill);
 const lightningLight = new THREE.PointLight(0xcdd8ff, 0, 1600, 1.2);
@@ -61,6 +62,7 @@ buildVolcano(scene);
 const clouds = buildCloudLayer(scene);
 const { buoys, birds } = buildBuoysAndBirds(scene);
 buildDistantMountains(scene);
+buildDistantSailboats(scene);
 const landmarks = buildLandmarkMarkers(scene, islands);
 const stations = placeLighthouses(scene, islands);
 const keeper = buildKeeper();
@@ -138,7 +140,7 @@ function lightLighthouse(entry) {
   state.points += 500;
   audio.lighthouseBell();
   const lit = stations.filter((item) => item.lit).length;
-  showToast(hud, '✦ ' + entry.island.name + ' menyala! ' + lit + '/9 ✦', 3.2);
+  showToast(hud, '✦ ' + entry.island.name + ' is lit! ' + lit + '/9 ✦', 3.2);
   if (lit >= 9) endGame(true);
 }
 
@@ -185,14 +187,14 @@ function interactPress() {
       state.keeperPosition.y = groundHeightAt(dockIsland, state.keeperPosition.x, state.keeperPosition.z);
       state.boat.speed = 0;
       audio.boardBoat();
-      showToast(hud, 'Turun di ' + dockIsland.name, 2.2);
+      showToast(hud, 'Ashore on ' + dockIsland.name, 2.2);
     }
     return;
   }
   const station = nearestStation(state.keeperPosition, 10);
   if (station && !station.lit) {
     if (state.carryingCan) {
-      showToast(hud, 'Tahan E untuk mengisi tangki…', 1.6);
+      showToast(hud, 'Hold E to fill the tank…', 1.6);
       return;
     }
     if (station.filled) {
@@ -205,9 +207,9 @@ function interactPress() {
         state.working = true;
         setTimeout(() => { state.working = false; }, 650);
         if (station.wheelHits >= 3) lightLighthouse(station);
-        else showToast(hud, 'Roda berputar! ' + station.wheelHits + '/3', 1.8);
+        else showToast(hud, 'Wheel cranks! ' + station.wheelHits + '/3', 1.8);
       } else {
-        showToast(hud, 'Jarum di luar zona hijau — coba lagi!', 1.8);
+        showToast(hud, 'Needle outside the green zone — again!', 1.8);
       }
       return;
     }
@@ -219,18 +221,18 @@ function interactPress() {
       const visibleCan = depot.depot.userData.cans.find((can) => can.visible);
       if (visibleCan) visibleCan.visible = false;
       audio.pickupCan();
-      showToast(hud, 'Jeriken diambil — bawa ke stasiun roda', 2.4);
+      showToast(hud, 'Fuel can taken — carry it to the wheel station', 2.4);
     } else {
       state.boat.fuel = Math.min(100, state.boat.fuel + 55);
       audio.pourFuel();
-      showToast(hud, 'Bahan bakar perahu +' + '55% (sekarang ' + Math.round(state.boat.fuel) + '%)', 2.4);
+      showToast(hud, 'Boat fuel +' + '55% (now ' + Math.round(state.boat.fuel) + '%)', 2.4);
     }
     return;
   }
   if (state.boat.position.distanceTo(state.keeperPosition) < 13) {
     state.mode = 'boat';
     audio.boardBoat();
-    showToast(hud, 'Berlayar! WASD kemudi · ikuti rute bercahaya', 2.6);
+    showToast(hud, 'Sailing! WASD to steer · follow the glowing route', 2.6);
   }
 }
 
@@ -261,7 +263,7 @@ const controls = createInputControls(canvas, {
   },
   onToggleMute() {
     const muted = audio.toggleMute();
-    showToast(hud, muted ? 'Suara mati (N)' : 'Suara hidup (N)', 1.6);
+    showToast(hud, muted ? 'Sound off (N)' : 'Sound on (N)', 1.6);
   },
   onFirstGesture() { audio.unlock(); },
 });
@@ -272,7 +274,7 @@ bindScreenButtons(hud, {
     audio.unlock();
     hud.menu.classList.add('hidden');
     state.playing = true;
-    showToast(hud, 'Ambil jeriken di depot Pulau Awal!', 3);
+    showToast(hud, 'Take the fuel can at the Pulau Awal depot!', 3);
   },
   onResume() {
     state.paused = false;
@@ -282,7 +284,7 @@ bindScreenButtons(hud, {
     resetGame();
     hud.menu.classList.add('hidden');
     state.playing = true;
-    showToast(hud, 'Penjagaan dimulai lagi', 2.2);
+    showToast(hud, 'The keeping begins again', 2.2);
   },
   onToggleHelp() {
     state.helpOpen = !state.helpOpen;
@@ -338,7 +340,7 @@ function updateInteractions(delta) {
       state.fillProgress = 0;
       state.working = false;
       audio.pourFuel();
-      showToast(hud, 'Tangki penuh! Tekan E saat jarum di zona hijau', 2.8);
+      showToast(hud, 'Tank full! Press E in the green zone', 2.8);
     }
   } else if (!input.interactHeld && state.fillProgress > 0 && !station) {
     state.fillProgress = 0;
@@ -350,27 +352,27 @@ function updateInteractions(delta) {
       state.foundLandmarks.add(landmark.name);
       state.points += 150;
       audio.discovery();
-      showToast(hud, '✦ Penemuan: ' + landmark.name + ' +150', 3);
+      showToast(hud, '✦ Discovery: ' + landmark.name + ' +150', 3);
     }
   });
   let prompt = '';
   if (state.playing && !state.paused && !state.ended) {
     if (state.mode === 'boat') {
       const dockIsland = islands.find((island) => island.dockWorld.distanceTo(state.boat.position) < 20);
-      prompt = dockIsland ? 'E — turun di ' + dockIsland.name
-        : 'Berlayar ke mercusuar target · M peta';
+      prompt = dockIsland ? 'E — go ashore on ' + dockIsland.name
+        : 'Sail to the target lighthouse · M map';
     } else if (station && !station.lit) {
-      if (state.carryingCan) prompt = 'Tahan E — isi tangki ' + station.island.name;
+      if (state.carryingCan) prompt = 'Hold E — fill the ' + station.island.name + ' tank';
       else if (station.filled) {
         const needle = Math.sin(state.elapsed * 2.7);
         prompt = Math.abs(needle) < 0.48
-          ? 'E SEKARANG — jarum di zona hijau! (' + station.wheelHits + '/3)'
-          : 'Tunggu jarum hijau… lalu E (' + station.wheelHits + '/3)';
-      } else prompt = 'Ambil jeriken di depot dulu';
+          ? 'E NOW — needle in the green zone! (' + station.wheelHits + '/3)'
+          : 'Wait for green… then E (' + station.wheelHits + '/3)';
+      } else prompt = 'Take the fuel can at the depot first';
     } else if (nearestDepot(state.keeperPosition, 10)) {
-      prompt = state.carryingCan ? 'E — isi bahan bakar perahu' : 'E — ambil jeriken bahan bakar';
+      prompt = state.carryingCan ? 'E — refuel the boat' : 'E — take the fuel can';
     } else if (state.boat.position.distanceTo(state.keeperPosition) < 13) {
-      prompt = 'E — naik perahu';
+      prompt = 'E — board the boat';
     }
   }
   setPrompt(hud, prompt);
@@ -378,8 +380,8 @@ function updateInteractions(delta) {
     const distCenter = Math.hypot(state.boat.position.x, state.boat.position.z);
     state.preferStrait = distCenter < 262;
     setRouteBanner(hud, state.preferStrait
-      ? 'Rute selat sempit: cepat, arus mendorong perahu'
-      : 'Rute luar: aman, angin mendorong layar');
+      ? 'Narrow strait route: fast, current pushes the hull'
+      : 'Outer route: safer, wind fills the sail');
   } else {
     setRouteBanner(hud, '');
   }
@@ -460,11 +462,15 @@ function stageShot(name) {
     state.stormSeconds = 252;
     state.points = 1650;
     state.foundLandmarks = new Set(['Batu Penjaga', 'Pohon Angin']);
+    stations[2].beamAngle = 0.4;
+    stations[1].beamAngle = 2.2;
+    stations[8].beamAngle = 1.1;
+    stations[0].beamAngle = 2.8;
     state.shotCamera = {
-      position: new THREE.Vector3(339, 7.8, -13),
-      lookAt: new THREE.Vector3(266, 11, -58),
+      position: new THREE.Vector3(339, 7.2, -1),
+      lookAt: new THREE.Vector3(264, 12, -60),
     };
-    setRouteBanner(hud, 'Rute bercahaya → Tanjung Angin · selat sempit di depan');
+    setRouteBanner(hud, 'Glowing route → Tanjung Angin · narrow strait ahead');
   } else if (name === 'map') {
     [0, 1].forEach((i) => { stations[i].filled = true; setLighthouseLit(stations[i], true, true); });
     state.mode = 'boat';
@@ -481,8 +487,10 @@ function stageShot(name) {
     document.getElementById('hud-storm').style.display = 'none';
     document.getElementById('hud-bottom-right').style.display = 'none';
     state.keeperYawOffset = 0.7;
-    state.boat.position.set(212, 0, -138);
-    state.boat.heading = Math.atan2(251 - 212, -44 + 138);
+    state.boat.position.set(214, 0, -140);
+    state.boat.heading = Math.atan2(291 - 214, -51 + 140);
+    stations[1].beamAngle = 2.4;
+    stations[0].beamAngle = 1.2;
     state.shotCamera = {
       position: new THREE.Vector3(204, 10, -100),
       lookAt: new THREE.Vector3(248, 9, -148),
@@ -502,30 +510,31 @@ function stageShot(name) {
     state.stormSeconds = 252;
     state.points = 1800;
     state.foundLandmarks = new Set(['Batu Penjaga', 'Pohon Angin']);
-    const camPos = entry.stationPos.clone().add(new THREE.Vector3(14.5, 6.4, -12));
-    const look = entry.stationPos.clone().add(new THREE.Vector3(-3.5, 3.4, 1));
+    stations[1].beamAngle = 2.0;
+    stations[8].beamAngle = 0.8;
+    const camPos = entry.stationPos.clone().add(new THREE.Vector3(15.5, 7.6, -14));
+    const look = entry.stationPos.clone().add(new THREE.Vector3(-2.6, 3.8, 1));
     state.shotCamera = { position: camPos, lookAt: look };
-    showToast(hud, 'Roda berputar! 2/3 — satu lagi!', 60);
-    setPrompt(hud, 'E SEKARANG — jarum di zona hijau! (2/3)');
+    showToast(hud, 'Wheel cranks! 2/3 — one more!', 60);
+    setPrompt(hud, 'E NOW — needle in the green zone! (2/3)');
   } else if (name === 'storm') {
     stations.forEach((entry) => { entry.filled = true; entry.wheelHits = 3; setLighthouseLit(entry, true, true); });
     state.mode = 'boat';
-    state.boat.position.set(318, 0, 96);
-    state.boat.heading = Math.atan2(221 - 318, 127 - 96);
+    state.boat.position.set(338, 0, 158);
+    state.boat.heading = Math.atan2(120 - 338, 20 - 158);
     state.boat.speed = 5;
     state.boat.fuel = 41;
     state.stormSeconds = 38;
     state.points = 5400;
     state.foundLandmarks = new Set(['Batu Penjaga', 'Pohon Angin', 'Gerbang Karang', 'Menara Kabut', 'Batu Layar']);
     state.keeperYawOffset = 0.8;
+    stations.forEach((entry, i) => { entry.beamAngle = i * 0.72 + 0.35; });
     state.shotCamera = {
-      position: new THREE.Vector3(337, 9.5, 68),
-      lookAt: new THREE.Vector3(268, 12, 106),
+      position: new THREE.Vector3(363, 17, 198),
+      lookAt: new THREE.Vector3(150, 30, 2),
     };
-    state.ended = true;
-    state.won = true;
-    state.playing = false;
-    showResultScreen(hud, true, state, stations);
+    showToast(hud, '✦ 9/9 LIGHTHOUSES LIT — storm held back ✦', 60);
+    setRouteBanner(hud, 'Nine beams sweep the sea · every ship guided home');
   }
   poseKeeperAndBoat(state.frozenTime);
   refreshTarget();
@@ -536,7 +545,7 @@ if (shotMode) stageShot(shotMode);
 const clock = new THREE.Clock();
 let hudTick = 0;
 function animate() {
-  const rawDelta = Math.min(clock.getDelta(), 0.08);
+  const rawDelta = Math.min(clock.getDelta(), 0.12);
   const delta = state.frozenTime !== null ? 0 : rawDelta;
   state.elapsed = state.frozenTime !== null ? state.frozenTime : state.elapsed + rawDelta;
   const time = state.elapsed;

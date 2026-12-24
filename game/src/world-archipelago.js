@@ -44,10 +44,10 @@ export function buildSkyDome(scene) {
   const skyMaterial = new THREE.ShaderMaterial({
     side: THREE.BackSide, depthWrite: false, fog: false,
     uniforms: {
-      topColor: { value: new THREE.Color(0x37266e) },
-      midColor: { value: new THREE.Color(0x6e449e) },
-      horizonColor: { value: new THREE.Color(0x2aa5a0) },
-      glowColor: { value: new THREE.Color(0xff9d7a) },
+      topColor: { value: new THREE.Color(0x4a3a8e) },
+      midColor: { value: new THREE.Color(0x8a5cb0) },
+      horizonColor: { value: new THREE.Color(0x3ec8bc) },
+      glowColor: { value: new THREE.Color(0xffb088) },
     },
     vertexShader: 'varying vec3 vPos; void main(){ vPos = position; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
     fragmentShader: [
@@ -97,10 +97,10 @@ export function buildSea(scene) {
     transparent: true,
     uniforms: {
       time: { value: 0 },
-      deepColor: { value: new THREE.Color(0x144a70) },
-      shallowColor: { value: new THREE.Color(0x1f96a2) },
-      sparkleColor: { value: new THREE.Color(0xffd9a0) },
-      fogColor: { value: new THREE.Color(0x3a2a72) },
+      deepColor: { value: new THREE.Color(0x1a6a94) },
+      shallowColor: { value: new THREE.Color(0x2ab8bc) },
+      sparkleColor: { value: new THREE.Color(0xffe2b0) },
+      fogColor: { value: new THREE.Color(0x4a5a9e) },
     },
     vertexShader: [
       'uniform float time; varying vec3 vWorld; varying float vWave;',
@@ -146,8 +146,8 @@ function buildIslandTerrain(index) {
   const positions = terrainGeometry.attributes.position;
   const colors = [];
   const sand = new THREE.Color(0xe8cf9e);
-  const grass = new THREE.Color(0x2e8f6e);
-  const deepGrass = new THREE.Color(0x1d6b57);
+  const grass = new THREE.Color(0x3cb87e);
+  const deepGrass = new THREE.Color(0x268a66);
   const rock = new THREE.Color(0x6b5a7d);
   for (let i = 0; i < positions.count; i++) {
     const x = positions.getX(i); const y = positions.getY(i); const z = positions.getZ(i);
@@ -288,7 +288,7 @@ export function buildArchipelago(scene) {
     sign.position.set(Math.cos(signAngle) * radius * 0.52, hillHeight * 0.36, Math.sin(signAngle) * radius * 0.52);
     sign.rotation.y = -signAngle + Math.PI / 2;
     group.add(sign);
-    for (let t = 0; t < 13; t++) {
+    for (let t = 0; t < 17; t++) {
       const angle = seededRandom() * Math.PI * 2;
       const dist = radius * (0.34 + seededRandom() * 0.52);
       const x = Math.cos(angle) * dist; const z = Math.sin(angle) * dist;
@@ -322,6 +322,30 @@ export function buildArchipelago(scene) {
       const stone = addMesh(group, new THREE.CylinderGeometry(1.25, 1.45, 0.32, 9),
         standardMaterial(0xcbb894, 0.95), px, hillHeight * (0.30 + t * 0.55) + 0.55, pz);
       stone.receiveShadow = true;
+    }
+    const flowerColors = [0xffd166, 0xff8fab, 0x8ff5dc, 0xf6ead0];
+    for (let f = 0; f < 15; f++) {
+      const fAngle = seededRandom() * Math.PI * 2;
+      const fDist = radius * (0.30 + seededRandom() * 0.55);
+      const flower = addMesh(group, new THREE.SphereGeometry(0.30, 8, 7),
+        standardMaterial(flowerColors[f % 4], 0.6,
+          { emissive: flowerColors[f % 4], emissiveIntensity: 0.55 }),
+        Math.cos(fAngle) * fDist, hillHeight * (1 - fDist / radius) + 1.15,
+        Math.sin(fAngle) * fDist);
+      flower.scale.y = 0.75;
+    }
+    for (let lamp = 0; lamp < 4; lamp++) {
+      const lampT = lamp / 3;
+      const lampSide = lamp % 2 ? 1 : -1;
+      const lampDist = radius * (0.60 - lampT * 0.42);
+      const lampX = Math.cos(outward) * lampDist - Math.sin(outward) * lampSide * 3.4;
+      const lampZ = Math.sin(outward) * lampDist + Math.cos(outward) * lampSide * 3.4;
+      const lampY = hillHeight * (0.32 + lampT * 0.50) + 0.6;
+      addMesh(group, new THREE.CylinderGeometry(0.09, 0.11, 2.6, 6),
+        standardMaterial(0x2e3a56, 0.8), lampX, lampY + 1.3, lampZ);
+      addMesh(group, new THREE.SphereGeometry(0.38, 12, 10),
+        standardMaterial(0xffe2a0, 0.3, { emissive: 0xffc46b, emissiveIntensity: 2.6 }),
+        lampX, lampY + 2.85, lampZ);
     }
     scene.add(group);
     islands.push({
@@ -377,6 +401,26 @@ export function buildVolcano(scene) {
     const tree = buildPineTree(1.1 + seededRandom() * 0.9);
     tree.position.set(Math.cos(angle) * dist, Math.max(2, 40 - (dist - 40) * 0.72), Math.sin(angle) * dist);
     volcano.add(tree);
+  }
+  for (let flow = 0; flow < 5; flow++) {
+    const flowAngle = flow * 1.31 + 0.5;
+    for (let seg = 0; seg < 6; seg++) {
+      const segT = seg / 5;
+      const segDist = 24 + segT * 58;
+      const segY = 82 - segT * 66;
+      const lavaSeg = addMesh(volcano, new THREE.SphereGeometry(1.9 - segT * 0.6, 10, 8),
+        standardMaterial(0xff7a3c, 0.4, { emissive: 0xff5a1f, emissiveIntensity: 1.35 }),
+        Math.cos(flowAngle + segT * 0.22) * segDist, segY,
+        Math.sin(flowAngle + segT * 0.22) * segDist);
+      lavaSeg.scale.set(1, 0.55, 1.6);
+      lavaSeg.rotation.y = -flowAngle;
+    }
+  }
+  for (let puff = 0; puff < 7; puff++) {
+    const smoke = addMesh(volcano, new THREE.IcosahedronGeometry(5 + puff * 1.3, 1),
+      standardMaterial(0x9a8fc0, 1, { flatShading: true, transparent: true, opacity: 0.34 }),
+      puff * 4.2 - 6, 95 + puff * 5.5, -puff * 2.4);
+    smoke.scale.y = 0.78;
   }
   const foam = addMesh(volcano, new THREE.RingGeometry(88, 104, 56),
     new THREE.MeshBasicMaterial({ color: 0xbdf3e6, transparent: true, opacity: 0.24, side: THREE.DoubleSide }), 0, 0.3, 0);
@@ -482,4 +526,34 @@ export function buildLandmarkMarkers(scene, islands) {
     markers.push({ ...landmark, group, position: group.position.clone(), found: false });
   });
   return markers;
+}
+
+export function buildDistantSailboats(scene) {
+  const fleet = new THREE.Group();
+  const sailTints = [0xf6ead0, 0x9fe8d8, 0xffd9a0, 0xf2b8c6, 0xc9d8ff, 0xffe9b0];
+  for (let b = 0; b < 6; b++) {
+    const boat = new THREE.Group();
+    const angle = b * 1.07 + 0.42;
+    const dist = 430 + (b % 3) * 85;
+    boat.position.set(Math.cos(angle) * dist, 0, Math.sin(angle) * dist);
+    boat.rotation.y = -angle + 0.8;
+    const hull = addMesh(boat, new THREE.SphereGeometry(1, 16, 10),
+      standardMaterial(0x6b4a2f, 0.85), 0, 1.0, 0);
+    hull.scale.set(1.7, 1.0, 5.2);
+    addMesh(boat, new THREE.CylinderGeometry(0.12, 0.16, 10.5, 7),
+      standardMaterial(0x4a3220, 0.9), 0, 6.2, 0.4);
+    const sailShape = new THREE.Shape();
+    sailShape.moveTo(0, 0); sailShape.lineTo(0, 8.6); sailShape.lineTo(-4.6, 0.6);
+    sailShape.closePath();
+    const sail = new THREE.Mesh(new THREE.ShapeGeometry(sailShape),
+      new THREE.MeshStandardMaterial({ color: sailTints[b], side: THREE.DoubleSide, roughness: 0.9 }));
+    sail.position.set(0, 2.2, 0.2);
+    sail.rotation.y = Math.PI / 2;
+    boat.add(sail);
+    addMesh(boat, new THREE.SphereGeometry(0.42, 10, 8),
+      standardMaterial(0xffe2a0, 0.3, { emissive: 0xffc46b, emissiveIntensity: 2.4 }), 0, 3.4, 4.6);
+    fleet.add(boat);
+  }
+  scene.add(fleet);
+  return fleet;
 }

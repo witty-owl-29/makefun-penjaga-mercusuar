@@ -7,7 +7,7 @@ body { font-family: "Trebuchet MS", "Segoe UI", Verdana, sans-serif; color: #f4e
   background: radial-gradient(ellipse at 50% 42%, transparent 55%, rgba(10, 6, 34, 0.42) 100%);
 }
 .panel {
-  position: fixed; z-index: 5; background: rgba(16, 20, 52, 0.78);
+  position: fixed; z-index: 5; background: rgba(16, 20, 52, 0.72);
   border: 1px solid rgba(126, 231, 214, 0.55); border-radius: 14px;
   box-shadow: 0 8px 26px rgba(4, 2, 24, 0.55); backdrop-filter: blur(3px);
 }
