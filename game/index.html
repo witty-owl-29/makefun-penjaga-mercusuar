@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PENJAGA MERCUSUAR — 9 Mercusuar, 1 Kepulauan, 1 Badai</title>
+<link rel="stylesheet" href="style.css">
+<script type="importmap">
+{ "imports": { "three": "./vendor/three.min.js" } }
+</script>
+</head>
+<body>
+<canvas id="scene"></canvas>
+
+<div id="vignette"></div>
+
+<header id="hud-top-left" class="panel">
+  <div id="game-title">PENJAGA MERCUSUAR</div>
+  <div id="objective-line">Nyalakan 9 mercusuar sebelum badai tiba</div>
+  <div id="score-line">Penemuan 0 · Poin 0</div>
+</header>
+
+<div id="hud-storm" class="panel">
+  <span id="storm-label">BADAI</span>
+  <span id="storm-timer">06:00</span>
+  <span id="lit-count">Mercusuar 0/9</span>
+</div>
+
+<div id="hud-map-box" class="panel">
+  <canvas id="minimap" width="196" height="196"></canvas>
+  <div id="compass-line">Kompas <span id="compass-dir">U</span> · <span id="wind-line">Angin tenggara</span></div>
+</div>
+
+<section id="hud-task" class="panel">
+  <div id="task-title">Tugas: Pulau Awal</div>
+  <ul id="task-checklist">
+    <li id="check-can">Ambil jeriken bahan bakar</li>
+    <li id="check-fill">Isi tangki mercusuar</li>
+    <li id="check-wheel">Putar roda penyala</li>
+    <li id="check-beam">Beam menyapu laut</li>
+  </ul>
+  <div id="progress-wrap"><div id="progress-bar"></div></div>
+</section>
+
+<div id="hud-bottom-right" class="panel">
+  <div id="fuel-line">Bahan bakar perahu <span id="fuel-value">100%</span></div>
+  <div id="fuel-wrap"><div id="fuel-bar"></div></div>
+  <div id="controls-line">WASD jalan / berlayar · Shift lari · E interaksi · M peta · H bantuan</div>
+</div>
+
+<div id="prompt"></div>
+<div id="toast"></div>
+<div id="route-banner"></div>
+
+<div id="big-map" class="overlay hidden">
+  <div class="map-card">
+    <div class="map-heading">PETA KEPULAUAN SEMBILAN CAHAYA</div>
+    <canvas id="bigmap-canvas" width="660" height="480"></canvas>
+    <div class="map-legend">
+      <span class="legend-dot lit-dot"></span> menyala
+      <span class="legend-dot target-dot"></span> target berikutnya
+      <span class="legend-dot dark-dot"></span> belum menyala
+      <span class="legend-line"></span> rute bercahaya
+      <span class="legend-storm"></span> arah badai
+    </div>
+    <div class="map-foot">M / Esc tutup peta · selat sempit lebih cepat, berarus · rute luar lebih aman</div>
+  </div>
+</div>
+
+<div id="menu" class="overlay">
+  <div class="menu-card">
+    <div class="menu-kicker">OPEN WORLD · JALAN KAKI + PERAHU · 9 PULAU</div>
+    <h1>PENJAGA<br>MERCUSUAR</h1>
+    <p class="menu-sub">9 mercusuar, 1 kepulauan, 1 badai. Seberangi cincin pulau
+    mengelilingi gunung berapi, isi bahan bakar, putar roda penyala, dan buat
+    sembilan beam menyapu laut sebelum badai menelan horizon.</p>
+    <div class="menu-grid">
+      <div><b>WASD</b><span>jalan kaki / berlayar</span></div>
+      <div><b>Mouse</b><span>seret untuk kamera</span></div>
+      <div><b>E</b><span>naik perahu · ambil jeriken · nyalakan</span></div>
+      <div><b>M</b><span>peta besar + rute</span></div>
+      <div><b>Shift</b><span>lari / layar penuh</span></div>
+      <div><b>P · H</b><span>jeda · bantuan</span></div>
+    </div>
+    <button id="start-button" type="button">MULAI MENJAGA</button>
+    <div class="menu-foot">Pilih rute: selat sempit cepat berarus, atau rute luar aman berangin.</div>
+  </div>
+</div>
+
+<div id="pause" class="overlay hidden">
+  <div class="small-card">
+    <h2>JEDA</h2>
+    <p>Badai menunggu. Lanjutkan menjaga kepulauan.</p>
+    <button id="resume-button" type="button">LANJUT</button>
+    <button id="restart-button" type="button">ULANG DARI AWAL</button>
+  </div>
+</div>
+
+<div id="help" class="overlay hidden">
+  <div class="small-card help-card">
+    <h2>CARA MENJAGA</h2>
+    <p>1. Ambil jeriken merah di depot tiap pulau.<br>
+    2. Bawa ke stasiun roda di kaki mercusuar, tahan E untuk mengisi.<br>
+    3. Tekan E saat jarum roda di zona hijau, tiga kali.<br>
+    4. Naik perahu di dermaga (E), ikuti rute bercahaya di air.<br>
+    5. Isi bahan bakar perahu di depot; angin dan arus mendorong perahu.<br>
+    6. Temukan landmark bernama untuk poin penemuan.</p>
+    <button id="help-close" type="button">TUTUP (H)</button>
+  </div>
+</div>
+
+<div id="result" class="overlay hidden">
+  <div class="small-card result-card">
+    <div class="menu-kicker" id="result-kicker">BADAI TIBA</div>
+    <h2 id="result-title">9/9 MERCUSUAR MENYALA</h2>
+    <p id="result-body">Sembilan beam menyapu laut.</p>
+    <div id="result-stats"></div>
+    <button id="result-restart" type="button">JAGA LAGI</button>
+  </div>
+</div>
+
+<script type="module" src="src/main.js"></script>
+</body>
+</html>
