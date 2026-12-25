@@ -3,37 +3,83 @@
 import * as THREE from 'three';
 import { ISLAND_NAMES, LANDMARKS, islandCenter, islandRadius } from './world-archipelago.js';
 
+const ROUTE_SEGMENTS = 72;
+
+function buildChevronTexture() {
+  // Tekstur pita rute: chevron emas/teal berulang menunjuk arah perjalanan.
+  const canvas = document.createElement('canvas');
+  canvas.width = 128; canvas.height = 64;
+  const ctx = canvas.getContext('2d');
+  ctx.clearRect(0, 0, 128, 64);
+  ctx.fillStyle = 'rgba(255, 166, 56, 0.62)';
+  ctx.fillRect(0, 4, 128, 56);
+  ctx.strokeStyle = 'rgba(255, 243, 207, 0.98)';
+  ctx.lineWidth = 5;
+  ctx.beginPath(); ctx.moveTo(0, 7); ctx.lineTo(128, 7); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(0, 57); ctx.lineTo(128, 57); ctx.stroke();
+  ctx.fillStyle = '#fff3cf';
+  ctx.strokeStyle = 'rgba(146, 64, 14, 0.85)';
+  ctx.lineWidth = 3;
+  ctx.beginPath();
+  ctx.moveTo(34, 10); ctx.lineTo(80, 32); ctx.lineTo(34, 54); ctx.lineTo(50, 32);
+  ctx.closePath(); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = '#0e7a66';
+  ctx.beginPath();
+  ctx.moveTo(78, 15); ctx.lineTo(110, 32); ctx.lineTo(78, 49); ctx.lineTo(89, 32);
+  ctx.closePath(); ctx.fill();
+  const texture = new THREE.CanvasTexture(canvas);
+  texture.wrapS = THREE.RepeatWrapping;
+  texture.wrapT = THREE.ClampToEdgeWrapping;
+  texture.colorSpace = THREE.SRGBColorSpace;
+  return texture;
+}
+
 export function buildGlowingRoute(scene) {
+  // V3: rute = PITA cahaya rata di permukaan air dengan chevron arah yang
+  // mengalir ke target + panah melayang besar. Terbaca sebagai rute.
   const group = new THREE.Group();
-  const dots = [];
-  const dotGeometry = new THREE.SphereGeometry(0.85, 12, 10);
-  for (let i = 0; i < 42; i++) {
-    const material = new THREE.MeshBasicMaterial({
-      color: 0xffd166, transparent: true, opacity: 0.9, depthWrite: false,
-    });
-    const dot = new THREE.Mesh(dotGeometry, material);
-    dot.scale.y = 0.45;
-    group.add(dot);
-    dots.push(dot);
+  const positions = new Float32Array((ROUTE_SEGMENTS + 1) * 2 * 3);
+  const uvs = new Float32Array((ROUTE_SEGMENTS + 1) * 2 * 2);
+  const indices = [];
+  for (let i = 0; i <= ROUTE_SEGMENTS; i++) {
+    uvs[(i * 2) * 2] = i * 0.17; uvs[(i * 2) * 2 + 1] = 0;
+    uvs[(i * 2 + 1) * 2] = i * 0.17; uvs[(i * 2 + 1) * 2 + 1] = 1;
+    if (i < ROUTE_SEGMENTS) {
+      const a = i * 2;
+      indices.push(a, a + 1, a + 2, a + 1, a + 3, a + 2);
+    }
   }
+  const ribbonGeometry = new THREE.BufferGeometry();
+  ribbonGeometry.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+  ribbonGeometry.setAttribute('uv', new THREE.BufferAttribute(uvs, 2));
+  ribbonGeometry.setIndex(indices);
+  const ribbonTexture = buildChevronTexture();
+  const ribbon = new THREE.Mesh(ribbonGeometry, new THREE.MeshBasicMaterial({
+    map: ribbonTexture, transparent: true, opacity: 0.96, depthWrite: false,
+    side: THREE.DoubleSide,
+  }));
+  ribbon.frustumCulled = false;
+  ribbon.renderOrder = 3;
+  group.add(ribbon);
   const chevrons = [];
-  for (let i = 0; i < 7; i++) {
-    const chevron = new THREE.Mesh(new THREE.ConeGeometry(1.05, 2.9, 4),
-      new THREE.MeshBasicMaterial({ color: 0x5ff0c8, transparent: true, opacity: 0.92, depthWrite: false }));
-    chevron.rotation.x = Math.PI / 2;
+  for (let i = 0; i < 6; i++) {
+    const chevron = new THREE.Mesh(new THREE.ConeGeometry(1.9, 5.0, 4),
+      new THREE.MeshBasicMaterial({ color: 0xffa63c, transparent: true, opacity: 0.97, depthWrite: false }));
+    chevron.renderOrder = 4;
     group.add(chevron);
     chevrons.push(chevron);
   }
-  const targetRing = new THREE.Mesh(new THREE.TorusGeometry(7, 0.45, 10, 40),
-    new THREE.MeshBasicMaterial({ color: 0x5ff0c8, transparent: true, opacity: 0.85, depthWrite: false }));
+  const targetRing = new THREE.Mesh(new THREE.TorusGeometry(7.5, 0.5, 10, 44),
+    new THREE.MeshBasicMaterial({ color: 0x37e0b0, transparent: true, opacity: 0.9, depthWrite: false }));
   targetRing.rotation.x = Math.PI / 2;
+  targetRing.renderOrder = 4;
   group.add(targetRing);
-  const beamOfLight = new THREE.Mesh(new THREE.CylinderGeometry(0.9, 1.9, 80, 12, 1, true),
-    new THREE.MeshBasicMaterial({ color: 0x5ff0c8, transparent: true, opacity: 0.07,
+  const beamOfLight = new THREE.Mesh(new THREE.CylinderGeometry(1.1, 2.4, 84, 14, 1, true),
+    new THREE.MeshBasicMaterial({ color: 0x5ff0c8, transparent: true, opacity: 0.08,
       blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide }));
   group.add(beamOfLight);
   scene.add(group);
-  return { group, dots, chevrons, targetRing, beamOfLight, curve: null };
+  return { group, ribbon, ribbonTexture, chevrons, targetRing, beamOfLight, curve: null };
 }
 
 export function routeCurvePoints(from, to, preferStrait) {
@@ -56,31 +102,44 @@ export function updateGlowingRoute(route, from, target, time, preferStrait) {
   route.group.visible = true;
   const curve = routeCurvePoints(from, target, preferStrait);
   route.curve = curve;
-  route.dots.forEach((dot, i) => {
-    const t = i / (route.dots.length - 1);
+  // Pita rata mengikuti kurva: dua tepi tegak lurus arah perjalanan,
+  // chevron tekstur mengalir menuju target.
+  const positions = route.ribbon.geometry.attributes.position;
+  const halfWidth = 2.9;
+  for (let i = 0; i <= ROUTE_SEGMENTS; i++) {
+    const t = i / ROUTE_SEGMENTS;
     const point = curve.getPoint(t);
-    dot.position.set(point.x, 0.75 + Math.sin(time * 3.2 - t * 14) * 0.28, point.z);
-    const pulse = 0.75 + Math.sin(time * 4.5 - t * 18) * 0.35;
-    dot.scale.set(pulse, 0.45, pulse);
-    dot.material.opacity = 0.45 + t * 0.55;
-  });
+    const tangent = curve.getTangent(t);
+    const sideX = -tangent.z;
+    const sideZ = tangent.x;
+    const sideLen = Math.hypot(sideX, sideZ) || 1;
+    const fade = Math.min(1, t * 9) * Math.min(1, (1 - t) * 14 + 0.25);
+    const w = halfWidth * (0.35 + 0.65 * fade);
+    const y = 0.85 + Math.sin(time * 2.6 - t * 16) * 0.10;
+    positions.setXYZ(i * 2,
+      point.x + (sideX / sideLen) * w, y, point.z + (sideZ / sideLen) * w);
+    positions.setXYZ(i * 2 + 1,
+      point.x - (sideX / sideLen) * w, y, point.z - (sideZ / sideLen) * w);
+  }
+  positions.needsUpdate = true;
+  route.ribbonTexture.offset.x = -time * 0.20;
   route.chevrons.forEach((chevron, i) => {
-    const t = ((time * 0.055 + i / route.chevrons.length) % 1);
+    const t = ((time * 0.045 + i / route.chevrons.length) % 1);
     const point = curve.getPoint(t);
     const ahead = curve.getPoint(Math.min(1, t + 0.02));
-    chevron.position.set(point.x, 1.15, point.z);
-    chevron.lookAt(ahead.x, 1.15, ahead.z);
+    chevron.position.set(point.x, 1.45 + Math.sin(time * 3 + i * 1.4) * 0.28, point.z);
+    chevron.lookAt(ahead.x, chevron.position.y, ahead.z);
     chevron.rotateX(Math.PI / 2);
-    chevron.visible = true;
-    const chevronScale = 1.15 + Math.sin(time * 5 - i) * 0.18;
-    chevron.scale.setScalar(chevronScale);
+    chevron.visible = t > 0.03 && t < 0.97;
+    const chevronScale = 0.82 + Math.sin(time * 5 - i) * 0.10;
+    chevron.scale.set(chevronScale, chevronScale, chevronScale * 0.55);
   });
   route.targetRing.position.set(target.x, 1.0 + Math.sin(time * 2.4) * 0.3, target.z);
   const ringScale = 1 + Math.sin(time * 2.4) * 0.10;
   route.targetRing.scale.set(ringScale, ringScale, 1);
   route.beamOfLight.position.set(target.x, 45, target.z);
   route.beamOfLight.visible = true;
-  route.beamOfLight.material.opacity = 0.055 + Math.sin(time * 2.8) * 0.02;
+  route.beamOfLight.material.opacity = 0.032 + Math.sin(time * 2.8) * 0.012;
 }
 
 function worldToMap(x, z, size, worldRadius) {
@@ -102,9 +161,9 @@ export function drawArchipelagoMap(canvas, state, stations, options = {}) {
   };
   const scale = (size / 2 - 8) / worldRadius;
   const seaGradient = ctx.createRadialGradient(width / 2, height / 2, 30, width / 2, height / 2, size / 2);
-  seaGradient.addColorStop(0, '#1b6f7d');
-  seaGradient.addColorStop(0.62, '#14486e');
-  seaGradient.addColorStop(1, '#241a5e');
+  seaGradient.addColorStop(0, '#2a9db0');
+  seaGradient.addColorStop(0.62, '#1b7fa3');
+  seaGradient.addColorStop(1, '#155e86');
   ctx.fillStyle = seaGradient;
   ctx.fillRect(0, 0, width, height);
   ctx.strokeStyle = 'rgba(169,242,226,0.20)';
@@ -115,9 +174,9 @@ export function drawArchipelagoMap(canvas, state, stations, options = {}) {
     ctx.stroke();
   }
   const [vx, vy] = toMap(0, 0);
-  ctx.fillStyle = '#4a3a6e';
+  ctx.fillStyle = '#2f8a5e';
   ctx.beginPath(); ctx.arc(vx, vy, 92 * scale, 0, Math.PI * 2); ctx.fill();
-  ctx.fillStyle = '#6b5a8f';
+  ctx.fillStyle = '#4aa873';
   ctx.beginPath(); ctx.arc(vx, vy, 58 * scale, 0, Math.PI * 2); ctx.fill();
   ctx.fillStyle = '#ff7a3c';
   ctx.beginPath(); ctx.arc(vx, vy, 17 * scale, 0, Math.PI * 2); ctx.fill();
@@ -204,15 +263,17 @@ export function drawArchipelagoMap(canvas, state, stations, options = {}) {
       ctx.fillText(landmark.name, mx + 8, my - 6);
     }
   });
-  const stormY = oy + 14 + (1 - state.stormProgress) * 8;
-  ctx.fillStyle = 'rgba(23,18,51,0.88)';
+  // Label badai menempel tepi atas peta, tidak menimpa titik pulau cincin.
+  const stormBandY = oy + 4 + state.stormProgress * (options.labels ? 34 : 16);
+  ctx.fillStyle = 'rgba(52, 64, 92, 0.90)';
   ctx.beginPath();
-  ctx.ellipse(width / 2, stormY - 30 + state.stormProgress * 40, size * 0.52, 26, 0, 0, Math.PI * 2);
+  ctx.ellipse(width / 2, stormBandY - 16, size * 0.52, options.labels ? 30 : 20, 0, 0, Math.PI * 2);
   ctx.fill();
-  ctx.fillStyle = '#ff9d8a';
-  ctx.font = '900 ' + (options.labels ? 16 : 11) + 'px Trebuchet MS, sans-serif';
+  ctx.fillStyle = '#ffb59d';
+  ctx.font = '900 ' + (options.labels ? 16 : 10.5) + 'px Trebuchet MS, sans-serif';
   ctx.textAlign = 'center';
-  ctx.fillText('▼ STORM ▼', width / 2, stormY - 2 + state.stormProgress * 40);
+  ctx.textBaseline = 'middle';
+  ctx.fillText('▼ STORM ▼', width / 2, stormBandY + (options.labels ? 8 : 5));
   const [px, py] = toMap(state.playerPosition.x, state.playerPosition.z);
   ctx.save();
   ctx.translate(px, py);

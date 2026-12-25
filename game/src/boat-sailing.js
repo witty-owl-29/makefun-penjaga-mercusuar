@@ -228,7 +228,7 @@ export function poseBoatOnWaves(boat, boatState, time) {
   boat.rotation.x = Math.cos(boatState.bobPhase * 1.55) * 0.028;
   const parts = boat.userData;
   parts.wheelGroup.rotation.z = -boatState.rudder * 1.6;
-  parts.wake.material.opacity = THREE.MathUtils.clamp(Math.abs(boatState.speed) / 34, 0, 0.20);
+  parts.wake.material.opacity = THREE.MathUtils.clamp(Math.abs(boatState.speed) / 52, 0, 0.13);
   parts.wake.scale.y = 0.7 + Math.abs(boatState.speed) * 0.05;
   parts.foamBow.material.opacity = 0.18 + Math.min(0.3, Math.abs(boatState.speed) * 0.02);
   const flagPositions = parts.flag.geometry.attributes.position;

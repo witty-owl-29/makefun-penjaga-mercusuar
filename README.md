@@ -6,10 +6,11 @@
 
 A 3D open world for the make.fun bounty
 [best-open-world-game-20261224-0000](https://make.fun/bounty/best-open-world-game-20261224-0000).
-The lighthouse keeper crosses a ring of nine islands around a volcano at
-teal-purple dusk: walk each island on foot, sail between them along the
-glowing route on the water, carry the fuel can, fill the tank, crank the
-ignition wheel, and set nine beams sweeping the sea before the storm arrives.
+The lighthouse keeper crosses a ring of nine green islands around a rounded
+volcano at bright golden-hour dusk: walk each island on foot, sail between
+them along the chevron route ribbon on the teal water, carry the fuel can,
+fill the tank, crank the ignition wheel, and set nine beams sweeping the
+sea before the storm arrives.
 
 ## How to play
 

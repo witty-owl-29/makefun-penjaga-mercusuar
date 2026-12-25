@@ -3,12 +3,12 @@
 import * as THREE from 'three';
 import { addMesh, standardMaterial } from './world-archipelago.js';
 
-const COAT = 0x1a7a8c;
-const COAT_DARK = 0x12586e;
+const COAT = 0x1d8a9e;
+const COAT_DARK = 0x146b7e;
 const TRIM = 0xffd166;
-const SKIN = 0xe8b48c;
-const SCARF = 0xd94f3d;
-const TROUSER = 0x2e2a52;
+const SKIN = 0xf0bc92;
+const SCARF = 0xe05236;
+const TROUSER = 0x2c3a56;
 const BOOT = 0x3a2a20;
 
 function taperedLimb(radiusTop, radiusBottom, length, material) {
@@ -126,9 +126,12 @@ function buildHead() {
   const nose = addMesh(head, new THREE.ConeGeometry(0.10, 0.30, 10),
     standardMaterial(0xdba075, 0.65), 0, 0.10, 0.44);
   nose.rotation.x = Math.PI / 2.25;
-  const eyeMaterial = standardMaterial(0x1c1440, 0.35);
-  const leftEye = addMesh(head, new THREE.SphereGeometry(0.068, 10, 8), eyeMaterial, -0.155, 0.30, 0.375);
-  const rightEye = addMesh(head, new THREE.SphereGeometry(0.068, 10, 8), eyeMaterial, 0.155, 0.30, 0.375);
+  const eyeMaterial = standardMaterial(0x241a12, 0.35);
+  const leftEye = addMesh(head, new THREE.SphereGeometry(0.082, 12, 10), eyeMaterial, -0.155, 0.30, 0.385);
+  const rightEye = addMesh(head, new THREE.SphereGeometry(0.082, 12, 10), eyeMaterial, 0.155, 0.30, 0.385);
+  const glintMaterial = new THREE.MeshBasicMaterial({ color: 0xffffff });
+  addMesh(head, new THREE.SphereGeometry(0.026, 8, 6), glintMaterial, -0.128, 0.345, 0.45);
+  addMesh(head, new THREE.SphereGeometry(0.026, 8, 6), glintMaterial, 0.182, 0.345, 0.45);
   const browMaterial = standardMaterial(0x4a3220, 0.9);
   const leftBrow = addMesh(head, new THREE.BoxGeometry(0.19, 0.045, 0.05), browMaterial, -0.16, 0.43, 0.39);
   leftBrow.rotation.z = 0.16;
@@ -243,7 +246,7 @@ export function buildKeeper() {
     body, head, leftArm, rightArm, leftLeg, rightLeg, carriedCan,
     lantern: rightArm.userData.lantern, scarfTail, walkPhase: 0,
   };
-  keeper.scale.setScalar(1.26);
+  keeper.scale.setScalar(1.38);
   return keeper;
 }
 

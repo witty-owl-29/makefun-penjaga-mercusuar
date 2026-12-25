@@ -4,15 +4,15 @@ import * as THREE from 'three';
 import { addMesh, standardMaterial, groundHeightAt } from './world-archipelago.js';
 import { buildJerryCan } from './lighthouse-keeper.js';
 
-const STRIPE_COLORS = [0x14586b, 0xd94f3d, 0x6b3a8f, 0x17808a, 0xc2543a,
-  0x2a5f8f, 0x8c3b54, 0x1d7a5c, 0x7a2e5e];
+const STRIPE_COLORS = [0x14586b, 0xd94f3d, 0x2a7a9e, 0x17808a, 0xc2543a,
+  0x2a5f8f, 0x8c3b54, 0x1d7a5c, 0xb8542e];
 
 export function buildLighthouse(index) {
   const tower = new THREE.Group();
   const cream = standardMaterial(0xf6ead0, 0.82);
   const stripe = standardMaterial(STRIPE_COLORS[index], 0.8);
   const base = addMesh(tower, new THREE.CylinderGeometry(5.6, 6.6, 2.4, 18),
-    standardMaterial(0x7d6c8f, 0.95, { flatShading: true }), 0, 1.2, 0);
+    standardMaterial(0x9a8a76, 0.95, { flatShading: true }), 0, 1.2, 0);
   base.castShadow = true;
   base.receiveShadow = true;
   const segments = 6;
@@ -27,7 +27,7 @@ export function buildLighthouse(index) {
   }
   const towerTopY = 2.4 + segments * segmentHeight;
   const gallery = addMesh(tower, new THREE.CylinderGeometry(3.15, 2.55, 0.85, 20),
-    standardMaterial(0x2e2a52, 0.8), 0, towerTopY + 0.42, 0);
+    standardMaterial(0x24344e, 0.8), 0, towerTopY + 0.42, 0);
   gallery.castShadow = true;
   for (let i = 0; i < 14; i++) {
     const angle = (i / 14) * Math.PI * 2;
@@ -77,15 +77,26 @@ export function buildLighthouse(index) {
   beamGroup.add(halo);
   beamGroup.userData.halo = halo;
   for (let side = 0; side < 2; side++) {
-    const cone = new THREE.Mesh(new THREE.ConeGeometry(7.2, 175, 20, 1, true), beamMaterial);
-    cone.rotation.z = side === 0 ? Math.PI / 2 : -Math.PI / 2;
-    cone.position.x = side === 0 ? 87.5 : -87.5;
+    // V3: beam dua lapis (selubung lembut + inti terang) miring turun
+    // menyapu permukaan laut, spot cahaya besar di ujungnya.
+    const beamTilt = 0.10;
+    const cone = new THREE.Mesh(new THREE.ConeGeometry(8.6, 190, 20, 1, true), beamMaterial);
+    cone.rotation.z = (side === 0 ? Math.PI / 2 : -Math.PI / 2) + (side === 0 ? beamTilt : -beamTilt);
+    cone.position.set(side === 0 ? 94 : -94, -9.5, 0);
     beamGroup.add(cone);
-    const glowSpot = new THREE.Mesh(new THREE.CircleGeometry(15, 20),
+    const core = new THREE.Mesh(new THREE.ConeGeometry(3.4, 186, 16, 1, true),
+      new THREE.MeshBasicMaterial({ color: 0xfff3cf, transparent: true, opacity: 0.0,
+        blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, fog: false }));
+    core.rotation.z = cone.rotation.z;
+    core.position.copy(cone.position);
+    beamGroup.add(core);
+    beamGroup.userData['core' + side] = core;
+    const glowSpot = new THREE.Mesh(new THREE.CircleGeometry(19, 24),
       new THREE.MeshBasicMaterial({ color: 0xffd98a, transparent: true, opacity: 0.0,
         blending: THREE.AdditiveBlending, depthWrite: false }));
     glowSpot.rotation.x = -Math.PI / 2;
-    glowSpot.position.set(side === 0 ? 175 : -175, -towerTopY - 1.6, 0);
+    glowSpot.scale.set(1.7, 1, 1);
+    glowSpot.position.set(side === 0 ? 186 : -186, -towerTopY - 1.4, 0);
     beamGroup.add(glowSpot);
     beamGroup.userData['spot' + side] = glowSpot;
   }
@@ -102,7 +113,7 @@ export function buildMechanismStation() {
   const iron = standardMaterial(0x2e3a56, 0.65, { metalness: 0.35 });
   const brass = standardMaterial(0xb8862e, 0.45, { metalness: 0.55 });
   const platform = addMesh(station, new THREE.CylinderGeometry(4.6, 5.2, 0.7, 18),
-    standardMaterial(0x8a7a9e, 0.95, { flatShading: true }), 0, 0.35, 0);
+    standardMaterial(0xa89478, 0.95, { flatShading: true }), 0, 0.35, 0);
   platform.receiveShadow = true;
   platform.castShadow = true;
   const tank = addMesh(station, new THREE.CylinderGeometry(1.35, 1.35, 3.1, 16),
@@ -236,8 +247,10 @@ export function setLighthouseLit(entry, lit, instant = false) {
     parts.lampGlass.material.emissive.set(0xffb84d);
     parts.lampGlass.material.emissiveIntensity = 1.9;
     parts.lampLight.intensity = 2600;
-    parts.beamMaterial.opacity = instant ? 0.17 : parts.beamMaterial.opacity;
+    parts.beamMaterial.opacity = instant ? 0.16 : parts.beamMaterial.opacity;
     parts.beamGroup.userData.halo.material.opacity = 0.26;
+    parts.beamGroup.userData.core0.material.opacity = 0.27;
+    parts.beamGroup.userData.core1.material.opacity = 0.27;
     entry.station.userData.lever.rotation.z = -0.65;
     entry.station.userData.gaugeNeedle.rotation.z = -2.1;
   } else {
@@ -247,11 +260,13 @@ export function setLighthouseLit(entry, lit, instant = false) {
     parts.lampLight.intensity = 0;
     parts.beamMaterial.opacity = 0;
     parts.beamGroup.userData.halo.material.opacity = 0;
+    parts.beamGroup.userData.core0.material.opacity = 0;
+    parts.beamGroup.userData.core1.material.opacity = 0;
     entry.station.userData.lever.rotation.z = 0.65;
     entry.station.userData.gaugeNeedle.rotation.z = 2.1;
   }
-  entry.tower.userData.beamGroup.userData.spot0.material.opacity = lit ? 0.42 : 0;
-  entry.tower.userData.beamGroup.userData.spot1.material.opacity = lit ? 0.42 : 0;
+  entry.tower.userData.beamGroup.userData.spot0.material.opacity = lit ? 0.50 : 0;
+  entry.tower.userData.beamGroup.userData.spot1.material.opacity = lit ? 0.50 : 0;
 }
 
 export function updateLighthouseBeams(stations, delta, time) {
@@ -260,7 +275,7 @@ export function updateLighthouseBeams(stations, delta, time) {
     if (entry.lit) {
       entry.beamAngle += delta * 0.42;
       parts.beamGroup.rotation.y = entry.beamAngle;
-      parts.beamMaterial.opacity = Math.min(0.17, parts.beamMaterial.opacity + delta * 0.22);
+      parts.beamMaterial.opacity = Math.min(0.16, parts.beamMaterial.opacity + delta * 0.22);
       parts.lampLight.intensity = 2500 + Math.sin(time * 2.1 + entry.index) * 260;
       entry.station.userData.wheelGroup.rotation.z += delta * 0.7;
     }

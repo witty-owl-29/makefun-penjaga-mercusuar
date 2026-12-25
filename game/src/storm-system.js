@@ -7,13 +7,15 @@ export const STORM_TOTAL_SECONDS = 360;
 
 export function buildStormWall(scene) {
   const wall = new THREE.Group();
-  const darkMaterial = standardMaterial(0x241a44, 1, { flatShading: true });
-  const darkerMaterial = standardMaterial(0x171233, 1, { flatShading: true });
-  const rimMaterial = standardMaterial(0x4a3a72, 1, { flatShading: true });
+  // V3: bank badai slate terang berkabut (material dasar) — terbaca sebagai
+  // dinding awan badai, bukan gunung hitam.
+  const darkMaterial = new THREE.MeshBasicMaterial({ color: 0x5d6f8c });
+  const darkerMaterial = new THREE.MeshBasicMaterial({ color: 0x4a5c7a });
+  const rimMaterial = new THREE.MeshBasicMaterial({ color: 0x8296b4 });
   for (let i = 0; i < 34; i++) {
     const t = i / 33;
     const x = (t - 0.5) * 1500;
-    const height = 150 + Math.sin(t * Math.PI) * 130 + seededRandom() * 55;
+    const height = 118 + Math.sin(t * Math.PI) * 102 + seededRandom() * 44;
     const puff = addMesh(wall, new THREE.IcosahedronGeometry(72 + seededRandom() * 46, 1),
       i % 4 === 0 ? rimMaterial : (i % 2 ? darkMaterial : darkerMaterial),
       x, height * 0.52, seededRandom() * 90 - 45);
@@ -23,7 +25,7 @@ export function buildStormWall(scene) {
     lower.scale.set(1.5, 0.62, 0.8);
   }
   const rainCurtain = new THREE.Mesh(new THREE.PlaneGeometry(1500, 210),
-    new THREE.MeshBasicMaterial({ color: 0x3a4a7d, transparent: true, opacity: 0.20,
+    new THREE.MeshBasicMaterial({ color: 0x5a7296, transparent: true, opacity: 0.20,
       side: THREE.DoubleSide, depthWrite: false }));
   rainCurtain.position.set(0, 100, 85);
   wall.add(rainCurtain);

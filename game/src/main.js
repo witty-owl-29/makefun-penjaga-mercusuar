@@ -26,19 +26,20 @@ renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.35));
 renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
-renderer.toneMappingExposure = 1.52;
+renderer.toneMappingExposure = 1.12;
 renderer.outputColorSpace = THREE.SRGBColorSpace;
 
 const scene = new THREE.Scene();
-scene.fog = new THREE.Fog(0x4a5a9e, 520, 1600);
-const camera = new THREE.PerspectiveCamera(55, 16 / 9, 0.1, 3200);
+// V3: kabut hangat terang jauh — horizon senja, bukan malam ungu.
+scene.fog = new THREE.Fog(0xf4c795, 680, 2300);
+const camera = new THREE.PerspectiveCamera(55, 16 / 9, 0.1, 3400);
 
-const hemisphere = new THREE.HemisphereLight(0xb8a8f0, 0x2a9a94, 1.85);
+const hemisphere = new THREE.HemisphereLight(0xcfe4ff, 0x3fae9d, 1.05);
 scene.add(hemisphere);
-const sunLight = new THREE.DirectionalLight(0xffd2a8, 3.10);
+const sunLight = new THREE.DirectionalLight(0xffc98a, 2.75);
 sunLight.position.set(-420, 190, -260);
 sunLight.castShadow = true;
-sunLight.shadow.mapSize.set(1536, 1536);
+sunLight.shadow.mapSize.set(1024, 1024);
 sunLight.shadow.camera.left = -190;
 sunLight.shadow.camera.right = 190;
 sunLight.shadow.camera.top = 190;
@@ -47,7 +48,7 @@ sunLight.shadow.camera.far = 1100;
 sunLight.shadow.bias = -0.0006;
 scene.add(sunLight);
 scene.add(sunLight.target);
-const tealFill = new THREE.DirectionalLight(0x4fe0cc, 1.15);
+const tealFill = new THREE.DirectionalLight(0x7fe8d8, 0.55);
 tealFill.position.set(300, 140, 380);
 scene.add(tealFill);
 const lightningLight = new THREE.PointLight(0xcdd8ff, 0, 1600, 1.2);
@@ -68,6 +69,7 @@ const stations = placeLighthouses(scene, islands);
 const keeper = buildKeeper();
 scene.add(keeper);
 const boatMesh = buildKeeperBoat();
+boatMesh.scale.setScalar(1.16);
 scene.add(boatMesh);
 const route = buildGlowingRoute(scene);
 const stormWall = buildStormWall(scene);
@@ -390,7 +392,7 @@ function updateInteractions(delta) {
 function poseKeeperAndBoat(time) {
   poseBoatOnWaves(boatMesh, state.boat, time);
   if (state.mode === 'boat') {
-    const offset = new THREE.Vector3(0.55, 2.35, 3.05)
+    const offset = new THREE.Vector3(0.75, 2.78, -2.45)
       .applyAxisAngle(new THREE.Vector3(0, 1, 0), state.boat.heading);
     keeper.position.copy(boatMesh.position).add(offset);
     keeper.rotation.y = state.boat.heading + (state.keeperYawOffset || 0);
@@ -451,26 +453,29 @@ function stageShot(name) {
   state.playing = true;
   state.frozenTime = 14.25;
   if (name === 'cover') {
+    // V3 cover: hero perahu+penjaga BESAR kanan-depan, wajah 3/4 ke kamera,
+    // mercusuar Tanjung Angin tengah, beam Pulau Ombak menyapu laut,
+    // pita rute chevron dari perahu ke dermaga target.
     [0, 1, 8].forEach((i) => { stations[i].filled = true; setLighthouseLit(stations[i], true, true); });
     state.mode = 'boat';
-    state.boat.position.set(326, 0, -30);
-    state.boat.heading = Math.atan2(251 - 326, -44 + 30);
+    state.boat.position.set(318, 0, -18);
+    state.boat.heading = Math.atan2(251 - 318, -44 + 18);
     state.boat.speed = 8.5;
     state.boat.fuel = 76;
-    state.keeperYawOffset = 0.85;
+    state.keeperYawOffset = 1.92;
     state.preferStrait = true;
     state.stormSeconds = 252;
     state.points = 1650;
     state.foundLandmarks = new Set(['Batu Penjaga', 'Pohon Angin']);
     stations[2].beamAngle = 0.4;
-    stations[1].beamAngle = 2.2;
-    stations[8].beamAngle = 1.1;
-    stations[0].beamAngle = 2.8;
+    stations[1].beamAngle = -0.55;
+    stations[8].beamAngle = 1.8;
+    stations[0].beamAngle = 0.9;
     state.shotCamera = {
-      position: new THREE.Vector3(339, 7.2, -1),
-      lookAt: new THREE.Vector3(264, 12, -60),
+      position: new THREE.Vector3(340, 8.2, 21),
+      lookAt: new THREE.Vector3(250, 15, -60),
     };
-    setRouteBanner(hud, 'Glowing route → Tanjung Angin · narrow strait ahead');
+    setRouteBanner(hud, 'Chevron route → Tanjung Angin · narrow strait ahead');
   } else if (name === 'map') {
     [0, 1].forEach((i) => { stations[i].filled = true; setLighthouseLit(stations[i], true, true); });
     state.mode = 'boat';
@@ -486,14 +491,14 @@ function stageShot(name) {
     document.getElementById('hud-map-box').style.display = 'none';
     document.getElementById('hud-storm').style.display = 'none';
     document.getElementById('hud-bottom-right').style.display = 'none';
-    state.keeperYawOffset = 0.7;
-    state.boat.position.set(214, 0, -140);
-    state.boat.heading = Math.atan2(291 - 214, -51 + 140);
-    stations[1].beamAngle = 2.4;
-    stations[0].beamAngle = 1.2;
+    state.keeperYawOffset = 1.35;
+    state.boat.position.set(148, 0, -92);
+    state.boat.heading = Math.atan2(251 - 148, -44 + 92);
+    stations[1].beamAngle = 2.6;
+    stations[0].beamAngle = 1.1;
     state.shotCamera = {
-      position: new THREE.Vector3(204, 10, -100),
-      lookAt: new THREE.Vector3(248, 9, -148),
+      position: new THREE.Vector3(104, 11, -84),
+      lookAt: new THREE.Vector3(226, 9, -52),
     };
   } else if (name === 'task') {
     [0, 1, 8].forEach((i) => { stations[i].filled = true; setLighthouseLit(stations[i], true, true); });
@@ -503,7 +508,7 @@ function stageShot(name) {
     state.mode = 'foot';
     state.working = true;
     state.keeperPosition.copy(entry.stationPos).add(new THREE.Vector3(3.6, 0.4, -0.6));
-    state.keeperHeading = 2.32;
+    state.keeperHeading = 2.08;
     state.boat.position.copy(islands[2].dockWorld);
     state.boat.heading = 2.2;
     state.boat.fuel = 58;
@@ -512,8 +517,8 @@ function stageShot(name) {
     state.foundLandmarks = new Set(['Batu Penjaga', 'Pohon Angin']);
     stations[1].beamAngle = 2.0;
     stations[8].beamAngle = 0.8;
-    const camPos = entry.stationPos.clone().add(new THREE.Vector3(15.5, 7.6, -14));
-    const look = entry.stationPos.clone().add(new THREE.Vector3(-2.6, 3.8, 1));
+    const camPos = entry.stationPos.clone().add(new THREE.Vector3(12.6, 6.4, -11.6));
+    const look = entry.stationPos.clone().add(new THREE.Vector3(-1.8, 3.4, 0.8));
     state.shotCamera = { position: camPos, lookAt: look };
     showToast(hud, 'Wheel cranks! 2/3 — one more!', 60);
     setPrompt(hud, 'E NOW — needle in the green zone! (2/3)');
@@ -527,11 +532,11 @@ function stageShot(name) {
     state.stormSeconds = 38;
     state.points = 5400;
     state.foundLandmarks = new Set(['Batu Penjaga', 'Pohon Angin', 'Gerbang Karang', 'Menara Kabut', 'Batu Layar']);
-    state.keeperYawOffset = 0.8;
+    state.keeperYawOffset = 2.15;
     stations.forEach((entry, i) => { entry.beamAngle = i * 0.72 + 0.35; });
     state.shotCamera = {
-      position: new THREE.Vector3(363, 17, 198),
-      lookAt: new THREE.Vector3(150, 30, 2),
+      position: new THREE.Vector3(382, 25, 218),
+      lookAt: new THREE.Vector3(118, 27, -12),
     };
     showToast(hud, '✦ 9/9 LIGHTHOUSES LIT — storm held back ✦', 60);
     setRouteBanner(hud, 'Nine beams sweep the sea · every ship guided home');

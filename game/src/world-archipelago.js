@@ -40,52 +40,62 @@ export function addMesh(parent, geometry, material, x = 0, y = 0, z = 0) {
 }
 
 export function buildSkyDome(scene) {
-  const skyGeometry = new THREE.SphereGeometry(1400, 32, 18);
+  // V3: senja TERANG realistis — biru lembut di atas, peach keemasan di horizon,
+  // matahari rendah terlihat, kilau hangat di sisi matahari.
+  const skyGeometry = new THREE.SphereGeometry(1500, 40, 20);
   const skyMaterial = new THREE.ShaderMaterial({
     side: THREE.BackSide, depthWrite: false, fog: false,
     uniforms: {
-      topColor: { value: new THREE.Color(0x4a3a8e) },
-      midColor: { value: new THREE.Color(0x8a5cb0) },
-      horizonColor: { value: new THREE.Color(0x3ec8bc) },
-      glowColor: { value: new THREE.Color(0xffb088) },
+      topColor: { value: new THREE.Color(0x6fa8dc) },
+      midColor: { value: new THREE.Color(0xf6b98a) },
+      horizonColor: { value: new THREE.Color(0xffe0ae) },
+      glowColor: { value: new THREE.Color(0xff9a52) },
     },
     vertexShader: 'varying vec3 vPos; void main(){ vPos = position; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
     fragmentShader: [
       'varying vec3 vPos;',
       'uniform vec3 topColor; uniform vec3 midColor; uniform vec3 horizonColor; uniform vec3 glowColor;',
       'void main(){',
-      '  float h = normalize(vPos).y;',
-      '  vec3 col = mix(horizonColor, midColor, smoothstep(0.0, 0.28, h));',
-      '  col = mix(col, topColor, smoothstep(0.24, 0.75, h));',
-      '  float sunSide = pow(max(0.0, dot(normalize(vec3(vPos.x, 0.0, vPos.z)), normalize(vec3(-0.75, 0.0, -0.45)))), 3.0);',
-      '  col += glowColor * sunSide * exp(-abs(h - 0.03) * 9.0) * 0.55;',
+      '  vec3 dir = normalize(vPos);',
+      '  float h = dir.y;',
+      '  vec3 col = mix(horizonColor, midColor, smoothstep(-0.02, 0.20, h));',
+      '  col = mix(col, topColor, smoothstep(0.16, 0.62, h));',
+      '  vec3 sunDir = normalize(vec3(-0.72, 0.10, -0.55));',
+      '  float sunAmount = max(0.0, dot(dir, sunDir));',
+      '  col += glowColor * pow(sunAmount, 6.0) * 0.42;',
+      '  col += vec3(1.0, 0.82, 0.55) * pow(sunAmount, 42.0) * 0.75;',
+      '  col = mix(col, horizonColor * 1.02, exp(-abs(h + 0.01) * 14.0) * 0.55);',
       '  gl_FragColor = vec4(col, 1.0);',
       '}',
     ].join('\n'),
   });
   const dome = new THREE.Mesh(skyGeometry, skyMaterial);
   scene.add(dome);
-  const moon = addMesh(scene, new THREE.CircleGeometry(46, 40),
-    new THREE.MeshBasicMaterial({ color: 0xf6ead0, fog: false }), 620, 520, -980);
-  moon.lookAt(0, 60, 0);
-  const moonShade = addMesh(scene, new THREE.CircleGeometry(40, 40),
-    new THREE.MeshBasicMaterial({ color: 0x35206e, fog: false, transparent: true, opacity: 0.55 }), 648, 536, -976);
-  moonShade.lookAt(0, 60, 0);
+  // Cakram matahari rendah + halo lembut (bukan bulan malam).
+  const sunPos = new THREE.Vector3(-0.72, 0.10, -0.55).normalize().multiplyScalar(1380);
+  const sunDisc = addMesh(scene, new THREE.CircleGeometry(34, 40),
+    new THREE.MeshBasicMaterial({ color: 0xfff0c4, fog: false }), sunPos.x, sunPos.y, sunPos.z);
+  sunDisc.lookAt(0, 40, 0);
+  const sunHalo = addMesh(scene, new THREE.CircleGeometry(105, 40),
+    new THREE.MeshBasicMaterial({ color: 0xffbe78, fog: false, transparent: true, opacity: 0.14,
+      blending: THREE.AdditiveBlending, depthWrite: false }), sunPos.x, sunPos.y, sunPos.z);
+  sunHalo.lookAt(0, 40, 0);
   return dome;
 }
 
 export function buildStars(scene) {
+  // Senja terang: hanya segelintir bintang sangat samar jauh di atas.
   const positions = [];
-  for (let i = 0; i < 900; i++) {
+  for (let i = 0; i < 140; i++) {
     const theta = seededRandom() * Math.PI * 2;
-    const phi = Math.acos(1 - seededRandom() * 0.85);
-    const r = 1280;
-    positions.push(r * Math.sin(phi) * Math.cos(theta), r * Math.cos(phi) + 40, r * Math.sin(phi) * Math.sin(theta));
+    const phi = Math.acos(1 - seededRandom() * 0.38);
+    const r = 1400;
+    positions.push(r * Math.sin(phi) * Math.cos(theta), r * Math.cos(phi) + 120, r * Math.sin(phi) * Math.sin(theta));
   }
   const geometry = new THREE.BufferGeometry();
   geometry.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
   const stars = new THREE.Points(geometry, new THREE.PointsMaterial({
-    color: 0xfff2d8, size: 2.6, sizeAttenuation: false, fog: false, transparent: true, opacity: 0.85,
+    color: 0xfff6e0, size: 1.8, sizeAttenuation: false, fog: false, transparent: true, opacity: 0.35,
   }));
   scene.add(stars);
   return stars;
@@ -97,10 +107,10 @@ export function buildSea(scene) {
     transparent: true,
     uniforms: {
       time: { value: 0 },
-      deepColor: { value: new THREE.Color(0x1a6a94) },
-      shallowColor: { value: new THREE.Color(0x2ab8bc) },
-      sparkleColor: { value: new THREE.Color(0xffe2b0) },
-      fogColor: { value: new THREE.Color(0x4a5a9e) },
+      deepColor: { value: new THREE.Color(0x14749e) },
+      shallowColor: { value: new THREE.Color(0x2fc2b2) },
+      sparkleColor: { value: new THREE.Color(0xffe9bb) },
+      fogColor: { value: new THREE.Color(0xf4c795) },
     },
     vertexShader: [
       'uniform float time; varying vec3 vWorld; varying float vWave;',
@@ -116,15 +126,23 @@ export function buildSea(scene) {
       'float hash(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }',
       'void main(){',
       '  float dist = length(vWorld.xz);',
-      '  vec3 col = mix(shallowColor, deepColor, clamp(dist / 620.0, 0.0, 1.0));',
-      '  col += vec3(0.05, 0.12, 0.12) * smoothstep(0.55, 1.0, vWave);',
-      '  vec2 cell = floor(vWorld.xz * 2.7 + vec2(time * 2.2, -time * 1.5));',
-      '  float glint = step(0.986, hash(cell)) * (0.55 + 0.45 * sin(time * 3.0 + hash(cell + 7.0) * 40.0));',
-      '  col += sparkleColor * glint * 0.38;',
+      '  vec3 col = mix(shallowColor, deepColor, clamp(dist / 700.0, 0.0, 1.0));',
+      '  col += vec3(0.012, 0.03, 0.028) * smoothstep(0.45, 1.0, vWave);',
+      '  float fineRipple = sin(vWorld.x * 0.85 + vWorld.z * 0.62 + time * 1.7)',
+      '    * sin(vWorld.z * 1.05 - vWorld.x * 0.38 - time * 1.3);',
+      '  col += vec3(0.012, 0.032, 0.032) * fineRipple;',
+      '  vec2 cell = floor(vWorld.xz * 3.6 + vec2(time * 2.2, -time * 1.5));',
+      '  float glint = step(0.984, hash(cell)) * (0.55 + 0.45 * sin(time * 3.0 + hash(cell + 7.0) * 40.0));',
+      '  col += sparkleColor * glint * 0.42;',
+      // Jalur kilau matahari di air menuju sisi matahari (-x,-z).
+      '  vec2 toFrag = normalize(vWorld.xz - cameraPosition.xz + vec2(0.001));',
+      '  float sunPath = pow(max(0.0, dot(toFrag, normalize(vec2(-0.72, -0.55)))), 7.0);',
+      '  float ripple = 0.55 + 0.45 * sin(vWorld.x * 1.35 + vWorld.z * 1.1 + time * 2.6);',
+      '  col += vec3(1.0, 0.66, 0.34) * sunPath * ripple * 0.30;',
       '  float foamBand = smoothstep(9.0, 0.0, abs(dist - 255.0) - 34.0);',
-      '  col = mix(col, vec3(0.75, 0.95, 0.92), foamBand * 0.10);',
-      '  float fogMix = smoothstep(320.0, 1150.0, length(vWorld.xz - cameraPosition.xz));',
-      '  col = mix(col, fogColor, fogMix * 0.75);',
+      '  col = mix(col, vec3(0.85, 0.98, 0.94), foamBand * 0.10);',
+      '  float fogMix = smoothstep(560.0, 1750.0, length(vWorld.xz - cameraPosition.xz));',
+      '  col = mix(col, fogColor, fogMix * 0.72);',
       '  gl_FragColor = vec4(col, 0.96);',
       '}',
     ].join('\n'),
@@ -145,10 +163,10 @@ function buildIslandTerrain(index) {
   const terrainGeometry = new THREE.ConeGeometry(radius, hillHeight + 6, 42, 5);
   const positions = terrainGeometry.attributes.position;
   const colors = [];
-  const sand = new THREE.Color(0xe8cf9e);
-  const grass = new THREE.Color(0x3cb87e);
-  const deepGrass = new THREE.Color(0x268a66);
-  const rock = new THREE.Color(0x6b5a7d);
+  const sand = new THREE.Color(0xf2dda6);
+  const grass = new THREE.Color(0x4cc47e);
+  const deepGrass = new THREE.Color(0x2f9a68);
+  const rock = new THREE.Color(0x9a8a76);
   for (let i = 0; i < positions.count; i++) {
     const x = positions.getX(i); const y = positions.getY(i); const z = positions.getZ(i);
     const t = THREE.MathUtils.clamp((y + (hillHeight + 6) / 2) / (hillHeight + 6), 0, 1);
@@ -178,7 +196,7 @@ function buildPineTree(scale) {
   const trunk = addMesh(tree, new THREE.CylinderGeometry(0.22, 0.34, 1.7, 7),
     standardMaterial(0x5a3d2b, 0.95), 0, 0.85, 0);
   trunk.castShadow = true;
-  const greens = [0x17624f, 0x1d7a5c, 0x2a9468];
+  const greens = [0x1f7a56, 0x2a9468, 0x3cb87e];
   for (let layer = 0; layer < 3; layer++) {
     const cone = addMesh(tree, new THREE.ConeGeometry(1.85 - layer * 0.42, 2.3, 10),
       standardMaterial(greens[layer], 0.9, { flatShading: true }), 0, 2.1 + layer * 1.25, 0);
@@ -193,7 +211,7 @@ function buildRoundTree(scale) {
   addMesh(tree, new THREE.CylinderGeometry(0.26, 0.42, 2.1, 7),
     standardMaterial(0x66452e, 0.95), 0, 1.05, 0).castShadow = true;
   const blobs = [[0, 3.3, 0, 1.75], [1.05, 2.7, 0.3, 1.15], [-1.0, 2.85, -0.25, 1.05], [0.2, 4.15, -0.4, 1.0]];
-  const greens = [0x2a9468, 0x37a873, 0x1d7a5c, 0x45b87e];
+  const greens = [0x35a873, 0x45b87e, 0x2a9468, 0x5cc98d];
   blobs.forEach((blob, i) => {
     const leaf = addMesh(tree, new THREE.IcosahedronGeometry(blob[3], 1),
       standardMaterial(greens[i % greens.length], 0.92, { flatShading: true }), blob[0], blob[1], blob[2]);
@@ -288,7 +306,7 @@ export function buildArchipelago(scene) {
     sign.position.set(Math.cos(signAngle) * radius * 0.52, hillHeight * 0.36, Math.sin(signAngle) * radius * 0.52);
     sign.rotation.y = -signAngle + Math.PI / 2;
     group.add(sign);
-    for (let t = 0; t < 17; t++) {
+    for (let t = 0; t < 25; t++) {
       const angle = seededRandom() * Math.PI * 2;
       const dist = radius * (0.34 + seededRandom() * 0.52);
       const x = Math.cos(angle) * dist; const z = Math.sin(angle) * dist;
@@ -310,7 +328,7 @@ export function buildArchipelago(scene) {
       const angle = seededRandom() * Math.PI * 2;
       const dist = radius * (0.55 + seededRandom() * 0.48);
       const rock = addMesh(group, new THREE.DodecahedronGeometry(0.9 + seededRandom() * 1.9, 0),
-        standardMaterial(r % 2 ? 0x6b5a7d : 0x7d6c8f, 0.97, { flatShading: true }),
+        standardMaterial(r % 2 ? 0x8d7d68 : 0xa08b70, 0.97, { flatShading: true }),
         Math.cos(angle) * dist, 0.5 + seededRandom() * 1.4, Math.sin(angle) * dist);
       rock.rotation.set(seededRandom() * 3, seededRandom() * 3, seededRandom() * 3);
       rock.castShadow = true;
@@ -324,7 +342,7 @@ export function buildArchipelago(scene) {
       stone.receiveShadow = true;
     }
     const flowerColors = [0xffd166, 0xff8fab, 0x8ff5dc, 0xf6ead0];
-    for (let f = 0; f < 15; f++) {
+    for (let f = 0; f < 24; f++) {
       const fAngle = seededRandom() * Math.PI * 2;
       const fDist = radius * (0.30 + seededRandom() * 0.55);
       const flower = addMesh(group, new THREE.SphereGeometry(0.30, 8, 7),
@@ -366,87 +384,130 @@ export function groundHeightAt(island, x, z) {
 }
 
 export function buildVolcano(scene) {
+  // V3: gunung MEMBULAT hijau — profil lathe melengkung (bukan kerucut lancip
+  // ungu), kawah batu hangat, lava pita tipis menuruni lereng, asap pipih
+  // berlapis menyatu tertiup angin.
   const volcano = new THREE.Group();
-  const coneGeometry = new THREE.CylinderGeometry(21, 96, 92, 48, 6);
+  const profile = [];
+  const profileSteps = 14;
+  for (let i = 0; i <= profileSteps; i++) {
+    const t = i / profileSteps;
+    const radius = 98 * Math.pow(1 - t, 0.72) + 13 * t;
+    profile.push(new THREE.Vector2(Math.max(0.1, radius), t * 84 - 4));
+  }
+  const coneGeometry = new THREE.LatheGeometry(profile, 56);
   const positions = coneGeometry.attributes.position;
   const colors = [];
-  const base = new THREE.Color(0x2c5f5e);
-  const mid = new THREE.Color(0x4a3a6e);
-  const peak = new THREE.Color(0x8d7ba8);
+  const baseGreen = new THREE.Color(0x2f8a5e);
+  const midGreen = new THREE.Color(0x4aa873);
+  const upperRock = new THREE.Color(0x8a7a66);
+  const craterRock = new THREE.Color(0x6e5c4c);
   for (let i = 0; i < positions.count; i++) {
     const y = positions.getY(i);
-    const t = THREE.MathUtils.clamp((y + 46) / 92, 0, 1);
-    const color = t < 0.45 ? base.clone().lerp(mid, t / 0.45) : mid.clone().lerp(peak, (t - 0.45) / 0.55);
-    colors.push(color.r, color.g, color.b);
+    const t = THREE.MathUtils.clamp((y + 4) / 84, 0, 1);
+    let color;
+    if (t < 0.55) color = baseGreen.clone().lerp(midGreen, t / 0.55);
+    else if (t < 0.86) color = midGreen.clone().lerp(upperRock, (t - 0.55) / 0.31);
+    else color = upperRock.clone().lerp(craterRock, (t - 0.86) / 0.14);
+    const shade = 0.94 + seededRandom() * 0.10;
+    colors.push(color.r * shade, color.g * shade, color.b * shade);
   }
   coneGeometry.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3));
   coneGeometry.computeVertexNormals();
   const cone = new THREE.Mesh(coneGeometry,
     new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.96 }));
-  cone.position.y = 40;
+  cone.castShadow = true;
+  cone.receiveShadow = true;
   volcano.add(cone);
-  const crater = addMesh(volcano, new THREE.TorusGeometry(19.5, 3.4, 10, 32),
-    standardMaterial(0x5a487e, 0.97, { flatShading: true }), 0, 86.5, 0);
+  const crater = addMesh(volcano, new THREE.TorusGeometry(13.5, 2.6, 10, 36),
+    standardMaterial(0x6e5c4c, 0.97, { flatShading: true }), 0, 80.5, 0);
   crater.rotation.x = Math.PI / 2;
-  crater.castShadow = false;
-  const lava = addMesh(volcano, new THREE.CircleGeometry(18.5, 28),
-    standardMaterial(0xff7a3c, 0.35, { emissive: 0xff5a1f, emissiveIntensity: 2.4 }), 0, 86.2, 0);
+  crater.scale.y = 1;
+  const lava = addMesh(volcano, new THREE.CircleGeometry(12.6, 30),
+    standardMaterial(0xff7a3c, 0.35, { emissive: 0xff5a1f, emissiveIntensity: 2.2 }), 0, 79.6, 0);
   lava.rotation.x = -Math.PI / 2;
-  const lavaLight = new THREE.PointLight(0xff7a3c, 900, 340, 1.8);
-  lavaLight.position.set(0, 98, 0);
+  const lavaLight = new THREE.PointLight(0xff7a3c, 700, 320, 1.8);
+  lavaLight.position.set(0, 92, 0);
   volcano.add(lavaLight);
-  for (let t = 0; t < 46; t++) {
+  // Pohon pinus berlapis di lereng bawah-tengah, mengikuti lengkung gunung.
+  for (let t = 0; t < 70; t++) {
     const angle = seededRandom() * Math.PI * 2;
-    const dist = 58 + seededRandom() * 34;
-    const tree = buildPineTree(1.1 + seededRandom() * 0.9);
-    tree.position.set(Math.cos(angle) * dist, Math.max(2, 40 - (dist - 40) * 0.72), Math.sin(angle) * dist);
+    const dist = 44 + seededRandom() * 50;
+    const slopeT = Math.pow(Math.max(0, (98 - dist) / 85), 1 / 0.72);
+    const groundY = Math.max(1.5, slopeT * 84 - 4);
+    if (groundY > 46) continue;
+    const tree = buildPineTree(1.15 + seededRandom() * 0.95);
+    tree.position.set(Math.cos(angle) * dist, groundY - 0.4, Math.sin(angle) * dist);
     volcano.add(tree);
   }
-  for (let flow = 0; flow < 5; flow++) {
-    const flowAngle = flow * 1.31 + 0.5;
-    for (let seg = 0; seg < 6; seg++) {
-      const segT = seg / 5;
-      const segDist = 24 + segT * 58;
-      const segY = 82 - segT * 66;
-      const lavaSeg = addMesh(volcano, new THREE.SphereGeometry(1.9 - segT * 0.6, 10, 8),
-        standardMaterial(0xff7a3c, 0.4, { emissive: 0xff5a1f, emissiveIntensity: 1.35 }),
-        Math.cos(flowAngle + segT * 0.22) * segDist, segY,
-        Math.sin(flowAngle + segT * 0.22) * segDist);
-      lavaSeg.scale.set(1, 0.55, 1.6);
-      lavaSeg.rotation.y = -flowAngle;
+  // Aliran lava: pita tipis memanjang menempel lereng, bukan gumpalan bola.
+  for (let flow = 0; flow < 4; flow++) {
+    const flowAngle = flow * 1.62 + 2.35;
+    for (let seg = 0; seg < 9; seg++) {
+      const segT = seg / 8;
+      const segDist = 16 + segT * 52;
+      const slopeT = Math.pow(Math.max(0, (98 - segDist) / 85), 1 / 0.72);
+      const segY = slopeT * 84 - 2.6;
+      const ribbon = addMesh(volcano, new THREE.BoxGeometry(1.35 - segT * 0.4, 0.45, 8.5),
+        standardMaterial(0xff7a3c, 0.4, { emissive: 0xff5a1f, emissiveIntensity: 1.0 }),
+        Math.cos(flowAngle + segT * 0.16) * segDist, segY,
+        Math.sin(flowAngle + segT * 0.16) * segDist);
+      ribbon.rotation.y = -flowAngle - segT * 0.16 + Math.PI / 2;
+      ribbon.rotation.x = 0.62 - segT * 0.30;
     }
   }
-  for (let puff = 0; puff < 7; puff++) {
-    const smoke = addMesh(volcano, new THREE.IcosahedronGeometry(5 + puff * 1.3, 1),
-      standardMaterial(0x9a8fc0, 1, { flatShading: true, transparent: true, opacity: 0.34 }),
-      puff * 4.2 - 6, 95 + puff * 5.5, -puff * 2.4);
-    smoke.scale.y = 0.78;
+  // Asap: lapisan pipih memanjang menyatu, makin lebar+transparan ke atas.
+  for (let layer = 0; layer < 6; layer++) {
+    const drift = layer * 7.5;
+    const smoke = addMesh(volcano, new THREE.SphereGeometry(9 + layer * 3.4, 18, 12),
+      new THREE.MeshBasicMaterial({ color: layer % 2 ? 0xf7e6d4 : 0xeed9c8,
+        transparent: true, opacity: 0.40 - layer * 0.045 }),
+      drift, 88 + layer * 6.5, -drift * 0.45);
+    smoke.scale.set(1.65, 0.30, 0.95);
+    smoke.rotation.y = -0.5;
   }
-  const foam = addMesh(volcano, new THREE.RingGeometry(88, 104, 56),
-    new THREE.MeshBasicMaterial({ color: 0xbdf3e6, transparent: true, opacity: 0.24, side: THREE.DoubleSide }), 0, 0.3, 0);
+  const foam = addMesh(volcano, new THREE.RingGeometry(92, 108, 56),
+    new THREE.MeshBasicMaterial({ color: 0xd8fff4, transparent: true, opacity: 0.26, side: THREE.DoubleSide }), 0, 0.3, 0);
   foam.rotation.x = -Math.PI / 2;
   scene.add(volcano);
   return volcano;
 }
 
 export function buildCloudLayer(scene) {
+  // V3: awan PIPIH BERLAPIS menyatu memanjang (strata senja) — pita elips
+  // sangat pipih yang saling tumpang tindih jadi satu lapisan, atas krem
+  // terang kena matahari, bawah peach lembut. Bukan telur/bulat terpisah.
   const clouds = new THREE.Group();
-  const cloudMaterial = standardMaterial(0x6e5aa8, 1, { flatShading: true });
-  const cloudDark = standardMaterial(0x4c3a82, 1, { flatShading: true });
-  const cloudRim = standardMaterial(0x8a76b8, 1, { flatShading: true });
-  for (let c = 0; c < 26; c++) {
-    const cluster = new THREE.Group();
-    const angle = (c / 26) * Math.PI * 2 + seededRandom() * 0.2;
-    const dist = 430 + seededRandom() * 520;
-    cluster.position.set(Math.cos(angle) * dist, 150 + seededRandom() * 100, Math.sin(angle) * dist);
-    const puffs = 4 + Math.floor(seededRandom() * 4);
-    for (let p = 0; p < puffs; p++) {
-      const puff = addMesh(cluster, new THREE.IcosahedronGeometry(16 + seededRandom() * 20, 1),
-        p % 3 === 0 ? cloudRim : (p % 2 ? cloudMaterial : cloudDark),
-        (p - puffs / 2) * 22 + seededRandom() * 8, seededRandom() * 7, seededRandom() * 16 - 8);
-      puff.scale.y = 0.52;
+  // Material dasar (bukan standard): underside tidak kehijauan oleh cahaya
+  // hemisphere; warna strata senja tetap krem/peach dari segala sudut.
+  const cloudTop = new THREE.MeshBasicMaterial({ color: 0xfff0da, transparent: true, opacity: 0.96 });
+  const cloudMid = new THREE.MeshBasicMaterial({ color: 0xffd3a6, transparent: true, opacity: 0.94 });
+  const cloudBase = new THREE.MeshBasicMaterial({ color: 0xf2a97e, transparent: true, opacity: 0.92 });
+  const bandCount = 18;
+  for (let c = 0; c < bandCount; c++) {
+    const band = new THREE.Group();
+    const angle = (c / bandCount) * Math.PI * 2 + seededRandom() * 0.24;
+    const dist = 680 + seededRandom() * 560;
+    const height = 215 + seededRandom() * 165;
+    band.position.set(Math.cos(angle) * dist, height, Math.sin(angle) * dist);
+    band.rotation.y = -angle + Math.PI / 2 + (seededRandom() - 0.5) * 0.35;
+    const length = 210 + seededRandom() * 200;
+    const layers = 3;
+    for (let layer = 0; layer < layers; layer++) {
+      const layerY = layer * 7.5;
+      const layerLength = length * (1 - layer * 0.18);
+      const segments = 6;
+      for (let s = 0; s < segments; s++) {
+        const t = s / (segments - 1);
+        const x = (t - 0.5) * layerLength;
+        const taper = Math.sin(Math.PI * (0.10 + t * 0.80));
+        const puff = addMesh(band, new THREE.SphereGeometry(30, 16, 12),
+          layer === 2 ? cloudTop : (layer === 1 ? cloudMid : cloudBase),
+          x, layerY + Math.sin(t * 9 + c) * 2.2, (seededRandom() - 0.5) * 16);
+        puff.scale.set(1.45 * taper + 0.5, 0.30 + layer * 0.05, 0.55 * taper + 0.32);
+      }
     }
-    clouds.add(cluster);
+    clouds.add(band);
   }
   scene.add(clouds);
   return clouds;
@@ -470,7 +531,7 @@ export function buildBuoysAndBirds(scene) {
     buoys.push({ group: buoy, phase: seededRandom() * Math.PI * 2 });
   }
   const birds = [];
-  const birdMaterial = new THREE.MeshBasicMaterial({ color: 0x1c1440, side: THREE.DoubleSide });
+  const birdMaterial = new THREE.MeshBasicMaterial({ color: 0x3a2c28, side: THREE.DoubleSide });
   for (let i = 0; i < 14; i++) {
     const bird = new THREE.Group();
     const wingGeometry = new THREE.BufferGeometry();
@@ -486,15 +547,26 @@ export function buildBuoysAndBirds(scene) {
 }
 
 export function buildDistantMountains(scene) {
+  // V3: pegunungan jauh MEMBULAT hijau — kubah elips halus berlapis kabut
+  // hangat, bukan kerucut ungu lancip.
   const group = new THREE.Group();
-  for (let i = 0; i < 16; i++) {
-    const angle = (i / 16) * Math.PI * 2 + 0.12;
-    const dist = 880 + (i % 4) * 90;
-    const height = 78 + ((i * 37) % 58);
-    const peak = addMesh(group, new THREE.ConeGeometry(190 + (i % 3) * 55, height, 9),
-      standardMaterial(i % 2 ? 0x40306e : 0x35457e, 1, { flatShading: true }),
-      Math.cos(angle) * dist, height / 2 - 12, Math.sin(angle) * dist);
-    peak.rotation.y = i * 0.7;
+  // Material dasar berkabut: siluet hijau lembut perspektif udara, sisi
+  // bayangan tidak jadi hitam seperti material standard.
+  const greens = [0x74b294, 0x64a484, 0x84ba9e, 0x6da98c];
+  for (let i = 0; i < 18; i++) {
+    const angle = (i / 18) * Math.PI * 2 + 0.10;
+    const dist = 1020 + (i % 4) * 120;
+    const height = 82 + ((i * 37) % 58);
+    const width = 240 + (i % 3) * 70;
+    const dome = addMesh(group, new THREE.SphereGeometry(1, 24, 16),
+      new THREE.MeshBasicMaterial({ color: greens[i % greens.length] }),
+      Math.cos(angle) * dist, -height * 0.34, Math.sin(angle) * dist);
+    dome.scale.set(width, height, width * 0.72);
+    dome.rotation.y = i * 0.7;
+    const shoulder = addMesh(group, new THREE.SphereGeometry(1, 20, 14),
+      new THREE.MeshBasicMaterial({ color: greens[(i + 1) % greens.length] }),
+      Math.cos(angle + 0.09) * (dist - 70), -height * 0.44, Math.sin(angle + 0.09) * (dist - 70));
+    shoulder.scale.set(width * 0.62, height * 0.66, width * 0.5);
   }
   scene.add(group);
   return group;
@@ -514,7 +586,7 @@ export function buildLandmarkMarkers(scene, islands) {
       const groundY = groundHeightAt(islands[landmark.island], base.x, base.z);
       group.position.y = groundY;
       const arch = addMesh(group, new THREE.TorusGeometry(3.4, 0.65, 8, 18, Math.PI),
-        standardMaterial(0x7d6c8f, 0.95, { flatShading: true }), 0, 0.4, 0);
+        standardMaterial(0x9a8a76, 0.95, { flatShading: true }), 0, 0.4, 0);
       arch.castShadow = true;
       addMesh(group, new THREE.OctahedronGeometry(0.85, 0), goldMaterial, 0, 4.6, 0);
       const sign = buildSignpost(landmark.name);
