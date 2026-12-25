@@ -15,6 +15,7 @@ import { buildGlowingRoute, updateGlowingRoute } from './map-and-route.js';
 import { grabHudElements, updateHud, showToast, hideExpiredToast, setPrompt, setRouteBanner, showResultScreen, bindScreenButtons } from './hud-and-screens.js';
 import { createAudioAmbience } from './audio-ambience.js';
 import { createInputControls } from './input-controls.js';
+import { buildArchipelagoLife, updateArchipelagoLife } from './archipelago-life.js';
 
 const params = new URLSearchParams(window.location.search);
 const shotMode = params.get('shot');
@@ -26,7 +27,7 @@ renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.35));
 renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
-renderer.toneMappingExposure = 1.12;
+renderer.toneMappingExposure = 1.17;
 renderer.outputColorSpace = THREE.SRGBColorSpace;
 
 const scene = new THREE.Scene();
@@ -69,7 +70,8 @@ const stations = placeLighthouses(scene, islands);
 const keeper = buildKeeper();
 scene.add(keeper);
 const boatMesh = buildKeeperBoat();
-boatMesh.scale.setScalar(1.16);
+boatMesh.scale.setScalar(1.27);
+const archipelagoLife = buildArchipelagoLife(scene, islands);
 scene.add(boatMesh);
 const route = buildGlowingRoute(scene);
 const stormWall = buildStormWall(scene);
@@ -472,8 +474,8 @@ function stageShot(name) {
     stations[8].beamAngle = 1.8;
     stations[0].beamAngle = 0.9;
     state.shotCamera = {
-      position: new THREE.Vector3(340, 8.2, 21),
-      lookAt: new THREE.Vector3(250, 15, -60),
+      position: new THREE.Vector3(333, 7.4, 9),
+      lookAt: new THREE.Vector3(248, 15, -62),
     };
     setRouteBanner(hud, 'Chevron route → Tanjung Angin · narrow strait ahead');
   } else if (name === 'map') {
@@ -535,8 +537,8 @@ function stageShot(name) {
     state.keeperYawOffset = 2.15;
     stations.forEach((entry, i) => { entry.beamAngle = i * 0.72 + 0.35; });
     state.shotCamera = {
-      position: new THREE.Vector3(382, 25, 218),
-      lookAt: new THREE.Vector3(118, 27, -12),
+      position: new THREE.Vector3(374, 22, 206),
+      lookAt: new THREE.Vector3(122, 26, -14),
     };
     showToast(hud, '✦ 9/9 LIGHTHOUSES LIT — storm held back ✦', 60);
     setRouteBanner(hud, 'Nine beams sweep the sea · every ship guided home');
@@ -598,6 +600,7 @@ function animate() {
     : THREE.MathUtils.clamp((state.stormProgress - 0.55) * 2.0, 0, 0.85);
   updateRainField(rainField, state.playerPosition, rainIntensity, Math.max(delta, 0.016));
   audio.setStormIntensity(state.stormProgress);
+  updateArchipelagoLife(archipelagoLife, time);
   poseKeeperAndBoat(time);
   refreshTarget();
   updateLighthouseBeams(stations, delta > 0 ? delta : 0.016, time);

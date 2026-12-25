@@ -113,3 +113,7 @@ button:hover { filter: brightness(1.07); }
 .legend-storm { display: inline-block; width: 0; height: 0; margin: 0 3px 0 10px; vertical-align: -2px;
   border-left: 8px solid transparent; border-right: 8px solid transparent; border-bottom: 14px solid #ff7a66; }
 .map-foot { font-size: 12.5px; color: #f2e4c8; margin-top: 5px; }
+#counts-line {
+  font-size: 11px; font-weight: 700; letter-spacing: 0.4px;
+  color: #ffd9a0; margin-top: 3px; white-space: nowrap;
+}

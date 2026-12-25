@@ -246,7 +246,7 @@ export function buildKeeper() {
     body, head, leftArm, rightArm, leftLeg, rightLeg, carriedCan,
     lantern: rightArm.userData.lantern, scarfTail, walkPhase: 0,
   };
-  keeper.scale.setScalar(1.38);
+  keeper.scale.setScalar(1.47);
   return keeper;
 }
 
