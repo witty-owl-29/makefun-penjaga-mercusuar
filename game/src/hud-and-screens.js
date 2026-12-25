@@ -69,7 +69,7 @@ export function updateHud(hud, state, stations, wind) {
   hud.fuelValue.textContent = Math.round(state.boat.fuel) + '%';
   hud.fuelBar.style.width = state.boat.fuel + '%';
   hud.fuelBar.style.background = state.boat.fuel < 22
-    ? 'linear-gradient(90deg, #d94f3d, #ff9d8a)' : 'linear-gradient(90deg, #2ec4b6, #ffd166)';
+    ? 'linear-gradient(90deg, #d94f3d, #ff9d8a)' : 'linear-gradient(90deg, #2f9be8, #ffd166)';
   hud.compassDir.textContent = compassPointFor(state.playerHeading);
   hud.windLine.textContent = windNameFor(wind.angle);
   const target = stations[state.targetIndex];

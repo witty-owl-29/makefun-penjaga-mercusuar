@@ -7,7 +7,7 @@ export function buildKeeperBoat() {
   const boat = new THREE.Group();
   const hullMaterial = standardMaterial(0x7a4a2b, 0.82);
   const hullDark = standardMaterial(0x5f3a22, 0.85);
-  const tealPaint = standardMaterial(0x14586b, 0.78);
+  const navyPaint = standardMaterial(0x144a73, 0.78);
   const hull = addMesh(boat, new THREE.SphereGeometry(1, 28, 18), hullMaterial, 0, 1.18, -0.2);
   hull.scale.set(1.95, 1.28, 5.7);
   hull.castShadow = true;
@@ -15,7 +15,7 @@ export function buildKeeperBoat() {
   bowWedge.rotation.x = Math.PI / 2.25;
   bowWedge.scale.set(1, 1, 0.72);
   bowWedge.castShadow = true;
-  const gunwale = addMesh(boat, new THREE.TorusGeometry(1, 0.14, 10, 40), tealPaint, 0, 2.24, -0.2);
+  const gunwale = addMesh(boat, new THREE.TorusGeometry(1, 0.14, 10, 40), navyPaint, 0, 2.24, -0.2);
   gunwale.rotation.x = Math.PI / 2;
   gunwale.scale.set(1.92, 5.55, 1);
   gunwale.castShadow = true;
@@ -33,7 +33,7 @@ export function buildKeeperBoat() {
     addMesh(boat, new THREE.BoxGeometry(0.42, 0.13, plankLength), deckMaterial,
       -1.32 + i * 0.44, 2.38, -0.2).receiveShadow = true;
   }
-  const sternBoard = addMesh(boat, new THREE.BoxGeometry(2.5, 0.85, 0.22), tealPaint, 0, 1.95, -5.55);
+  const sternBoard = addMesh(boat, new THREE.BoxGeometry(2.5, 0.85, 0.22), navyPaint, 0, 1.95, -5.55);
   sternBoard.rotation.x = -0.28;
   sternBoard.castShadow = true;
   const bowPost = addMesh(boat, new THREE.CylinderGeometry(0.14, 0.20, 2.5, 8), hullDark, 0, 3.0, 4.55);
@@ -53,7 +53,7 @@ export function buildKeeperBoat() {
   sailCanvas.width = 256; sailCanvas.height = 256;
   const sailCtx = sailCanvas.getContext('2d');
   sailCtx.fillStyle = '#f6ead0'; sailCtx.fillRect(0, 0, 256, 256);
-  sailCtx.fillStyle = '#17808a'; sailCtx.fillRect(0, 168, 256, 44);
+  sailCtx.fillStyle = '#14507e'; sailCtx.fillRect(0, 168, 256, 44);
   sailCtx.fillStyle = '#d94f3d'; sailCtx.beginPath();
   sailCtx.arc(128, 84, 42, 0, Math.PI * 2); sailCtx.fill();
   sailCtx.fillStyle = '#ffd166'; sailCtx.beginPath();
@@ -97,7 +97,7 @@ export function buildKeeperBoat() {
   jibGeometry.setIndex([0, 1, 2]);
   jibGeometry.computeVertexNormals();
   const jib = new THREE.Mesh(jibGeometry, new THREE.MeshStandardMaterial({
-    color: 0x9fe8d8, side: THREE.DoubleSide, roughness: 0.88,
+    color: 0xd9ecf7, side: THREE.DoubleSide, roughness: 0.88,
   }));
   boat.add(jib);
   const flagGeometry = new THREE.PlaneGeometry(1.7, 0.62, 8, 2);
@@ -139,14 +139,14 @@ export function buildKeeperBoat() {
   }
   const wakeGeometry = new THREE.PlaneGeometry(4.6, 26, 1, 12);
   const wakeMaterial = new THREE.MeshBasicMaterial({
-    color: 0xbdf3e6, transparent: true, opacity: 0.0, depthWrite: false, side: THREE.DoubleSide,
+    color: 0xdff2ff, transparent: true, opacity: 0.0, depthWrite: false, side: THREE.DoubleSide,
   });
   const wake = new THREE.Mesh(wakeGeometry, wakeMaterial);
   wake.rotation.x = -Math.PI / 2;
   wake.position.set(0, 0.22, -17);
   boat.add(wake);
   const foamBow = addMesh(boat, new THREE.TorusGeometry(2.4, 0.32, 8, 22),
-    new THREE.MeshBasicMaterial({ color: 0xd8fff4, transparent: true, opacity: 0.35, depthWrite: false }),
+    new THREE.MeshBasicMaterial({ color: 0xeaf6ff, transparent: true, opacity: 0.38, depthWrite: false }),
     0, 0.28, 2.2);
   foamBow.rotation.x = Math.PI / 2;
   foamBow.scale.set(0.85, 1.9, 0.5);

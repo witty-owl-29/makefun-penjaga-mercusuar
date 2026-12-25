@@ -1,4 +1,5 @@
-// Dunia kepulauan: laut senja teal-ungu, 9 pulau cincin, gunung berapi tengah,
+// Dunia kepulauan: laut BIRU jelas senja keemasan, 9 pulau cincin hijau,
+// gunung berapi tengah membulat hijau,
 // langit bergradasi, awan pipih berlapis, pelampung, burung, dan landmark bernama.
 import * as THREE from 'three';
 
@@ -107,9 +108,11 @@ export function buildSea(scene) {
     transparent: true,
     uniforms: {
       time: { value: 0 },
-      deepColor: { value: new THREE.Color(0x14749e) },
-      shallowColor: { value: new THREE.Color(0x2fc2b2) },
-      sparkleColor: { value: new THREE.Color(0xffe9bb) },
+      // Biru laut realistis senja: kanal biru jauh di atas hijau supaya
+      // laut sekejap beda dari daratan/pulau/gunung yang hijau.
+      deepColor: { value: new THREE.Color(0x0e558f) },
+      shallowColor: { value: new THREE.Color(0x1d7fb8) },
+      sparkleColor: { value: new THREE.Color(0xffdf9e) },
       fogColor: { value: new THREE.Color(0xf4c795) },
     },
     vertexShader: [
@@ -127,22 +130,25 @@ export function buildSea(scene) {
       'void main(){',
       '  float dist = length(vWorld.xz);',
       '  vec3 col = mix(shallowColor, deepColor, clamp(dist / 700.0, 0.0, 1.0));',
-      '  col += vec3(0.012, 0.03, 0.028) * smoothstep(0.45, 1.0, vWave);',
+      '  col += vec3(0.010, 0.030, 0.060) * smoothstep(0.45, 1.0, vWave);',
       '  float fineRipple = sin(vWorld.x * 0.85 + vWorld.z * 0.62 + time * 1.7)',
       '    * sin(vWorld.z * 1.05 - vWorld.x * 0.38 - time * 1.3);',
-      '  col += vec3(0.012, 0.032, 0.032) * fineRipple;',
+      '  col += vec3(0.005, 0.012, 0.028) * fineRipple;',
       '  vec2 cell = floor(vWorld.xz * 3.6 + vec2(time * 2.2, -time * 1.5));',
       '  float glint = step(0.984, hash(cell)) * (0.55 + 0.45 * sin(time * 3.0 + hash(cell + 7.0) * 40.0));',
-      '  col += sparkleColor * glint * 0.42;',
+      '  col += sparkleColor * glint * 0.34;',
       // Jalur kilau matahari di air menuju sisi matahari (-x,-z).
       '  vec2 toFrag = normalize(vWorld.xz - cameraPosition.xz + vec2(0.001));',
       '  float sunPath = pow(max(0.0, dot(toFrag, normalize(vec2(-0.72, -0.55)))), 7.0);',
       '  float ripple = 0.55 + 0.45 * sin(vWorld.x * 1.35 + vWorld.z * 1.1 + time * 2.6);',
-      '  col += vec3(1.0, 0.66, 0.34) * sunPath * ripple * 0.30;',
+      '  col += vec3(1.0, 0.62, 0.30) * sunPath * ripple * 0.17;',
       '  float foamBand = smoothstep(9.0, 0.0, abs(dist - 255.0) - 34.0);',
-      '  col = mix(col, vec3(0.85, 0.98, 0.94), foamBand * 0.10);',
+      '  col = mix(col, vec3(0.82, 0.92, 1.0), foamBand * 0.13);',
       '  float fogMix = smoothstep(560.0, 1750.0, length(vWorld.xz - cameraPosition.xz));',
-      '  col = mix(col, fogColor, fogMix * 0.72);',
+      '  col = mix(col, fogColor, fogMix * 0.50);',
+      // Shader kustom tidak melewati konversi output bawaan Three.js:
+      // tanpa baris ini warna biru tampil gelap kehijauan di layar.
+      '  col = pow(max(col, vec3(0.0)), vec3(0.4545));',
       '  gl_FragColor = vec4(col, 0.96);',
       '}',
     ].join('\n'),
@@ -185,7 +191,7 @@ function buildIslandTerrain(index) {
   terrain.receiveShadow = true;
   group.add(terrain);
   const foam = addMesh(group, new THREE.RingGeometry(radius * 0.94, radius * 1.13, 48),
-    new THREE.MeshBasicMaterial({ color: 0xbdf3e6, transparent: true, opacity: 0.30, side: THREE.DoubleSide }),
+    new THREE.MeshBasicMaterial({ color: 0xeaf6ff, transparent: true, opacity: 0.34, side: THREE.DoubleSide }),
     0, 0.28, 0);
   foam.rotation.x = -Math.PI / 2;
   return { group, radius, hillHeight, topY: hillHeight + 1.8 };
@@ -467,7 +473,7 @@ export function buildVolcano(scene) {
     smoke.rotation.y = -0.5;
   }
   const foam = addMesh(volcano, new THREE.RingGeometry(92, 108, 56),
-    new THREE.MeshBasicMaterial({ color: 0xd8fff4, transparent: true, opacity: 0.26, side: THREE.DoubleSide }), 0, 0.3, 0);
+    new THREE.MeshBasicMaterial({ color: 0xeaf6ff, transparent: true, opacity: 0.30, side: THREE.DoubleSide }), 0, 0.3, 0);
   foam.rotation.x = -Math.PI / 2;
   scene.add(volcano);
   return volcano;
@@ -602,7 +608,7 @@ export function buildLandmarkMarkers(scene, islands) {
 
 export function buildDistantSailboats(scene) {
   const fleet = new THREE.Group();
-  const sailTints = [0xf6ead0, 0x9fe8d8, 0xffd9a0, 0xf2b8c6, 0xc9d8ff, 0xffe9b0];
+  const sailTints = [0xf6ead0, 0xbfe0f2, 0xffd9a0, 0xf2b8c6, 0xc9d8ff, 0xffe9b0];
   for (let b = 0; b < 6; b++) {
     const boat = new THREE.Group();
     const angle = b * 1.07 + 0.42;

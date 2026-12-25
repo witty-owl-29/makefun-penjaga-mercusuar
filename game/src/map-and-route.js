@@ -6,7 +6,8 @@ import { ISLAND_NAMES, LANDMARKS, islandCenter, islandRadius } from './world-arc
 const ROUTE_SEGMENTS = 72;
 
 function buildChevronTexture() {
-  // Tekstur pita rute: chevron emas/teal berulang menunjuk arah perjalanan.
+  // Tekstur pita rute: chevron emas/navy berulang menunjuk arah perjalanan;
+  // emas kontras kuat di atas laut biru.
   const canvas = document.createElement('canvas');
   canvas.width = 128; canvas.height = 64;
   const ctx = canvas.getContext('2d');
@@ -23,7 +24,7 @@ function buildChevronTexture() {
   ctx.beginPath();
   ctx.moveTo(34, 10); ctx.lineTo(80, 32); ctx.lineTo(34, 54); ctx.lineTo(50, 32);
   ctx.closePath(); ctx.fill(); ctx.stroke();
-  ctx.fillStyle = '#0e7a66';
+  ctx.fillStyle = '#123f6e';
   ctx.beginPath();
   ctx.moveTo(78, 15); ctx.lineTo(110, 32); ctx.lineTo(78, 49); ctx.lineTo(89, 32);
   ctx.closePath(); ctx.fill();
@@ -70,12 +71,12 @@ export function buildGlowingRoute(scene) {
     chevrons.push(chevron);
   }
   const targetRing = new THREE.Mesh(new THREE.TorusGeometry(7.5, 0.5, 10, 44),
-    new THREE.MeshBasicMaterial({ color: 0x37e0b0, transparent: true, opacity: 0.9, depthWrite: false }));
+    new THREE.MeshBasicMaterial({ color: 0xff7043, transparent: true, opacity: 0.95, depthWrite: false }));
   targetRing.rotation.x = Math.PI / 2;
   targetRing.renderOrder = 4;
   group.add(targetRing);
   const beamOfLight = new THREE.Mesh(new THREE.CylinderGeometry(1.1, 2.4, 84, 14, 1, true),
-    new THREE.MeshBasicMaterial({ color: 0x5ff0c8, transparent: true, opacity: 0.08,
+    new THREE.MeshBasicMaterial({ color: 0xffd98a, transparent: true, opacity: 0.08,
       blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide }));
   group.add(beamOfLight);
   scene.add(group);
@@ -161,12 +162,12 @@ export function drawArchipelagoMap(canvas, state, stations, options = {}) {
   };
   const scale = (size / 2 - 8) / worldRadius;
   const seaGradient = ctx.createRadialGradient(width / 2, height / 2, 30, width / 2, height / 2, size / 2);
-  seaGradient.addColorStop(0, '#2a9db0');
-  seaGradient.addColorStop(0.62, '#1b7fa3');
-  seaGradient.addColorStop(1, '#155e86');
+  seaGradient.addColorStop(0, '#2b8ac6');
+  seaGradient.addColorStop(0.62, '#1669a8');
+  seaGradient.addColorStop(1, '#0b4a7d');
   ctx.fillStyle = seaGradient;
   ctx.fillRect(0, 0, width, height);
-  ctx.strokeStyle = 'rgba(169,242,226,0.20)';
+  ctx.strokeStyle = 'rgba(190,225,255,0.22)';
   ctx.lineWidth = 1;
   for (let ring = 1; ring <= 3; ring++) {
     ctx.beginPath();
@@ -223,7 +224,7 @@ export function drawArchipelagoMap(canvas, state, stations, options = {}) {
       ctx.beginPath(); ctx.arc(mx, my, radiusPx * 1.55, 0, Math.PI * 2); ctx.fill();
     }
     const isTarget = state.targetIndex === index && !entry.lit;
-    ctx.fillStyle = entry.lit ? '#ffd166' : (isTarget ? '#37e0b0' : '#5b5f8f');
+    ctx.fillStyle = entry.lit ? '#ffd166' : (isTarget ? '#ff7043' : '#5b5f8f');
     ctx.strokeStyle = '#f6ead0';
     ctx.lineWidth = 2;
     ctx.beginPath(); ctx.arc(mx, my, options.labels ? 11 : 6.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
