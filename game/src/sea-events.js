@@ -98,19 +98,19 @@ export function buildSeaEvents(scene) {
   });
   // Lumba-lumba: badan ramping, sirip punggung, ekor; melompat berurutan.
   const dolphins = [];
-  const dolphinMat = standardMaterial(0x4a7fa5, 0.55);
-  const bellyMat = standardMaterial(0xd9ecf7, 0.6);
+  const dolphinMat = standardMaterial(0x6fa8c8, 0.5);
+  const bellyMat = standardMaterial(0xf2f8fc, 0.55);
   for (let i = 0; i < 5; i++) {
     const dolphin = new THREE.Group();
     const body = addMesh(dolphin, new THREE.SphereGeometry(1, 18, 12), dolphinMat, 0, 0, 0);
     body.scale.set(0.62, 0.66, 2.15);
     body.castShadow = true;
-    const belly = addMesh(dolphin, new THREE.SphereGeometry(1, 16, 10), bellyMat, 0, -0.28, 0.15);
-    belly.scale.set(0.52, 0.48, 1.85);
-    const snout = addMesh(dolphin, new THREE.ConeGeometry(0.34, 1.15, 10), dolphinMat, 0, -0.08, 2.45);
-    snout.rotation.x = Math.PI / 2;
-    const dorsal = addMesh(dolphin, new THREE.ConeGeometry(0.42, 1.0, 4), dolphinMat, 0, 0.78, -0.25);
-    dorsal.scale.set(0.28, 1, 1.15);
+    const belly = addMesh(dolphin, new THREE.SphereGeometry(1, 16, 10), bellyMat, 0, -0.34, 0.20);
+    belly.scale.set(0.54, 0.46, 1.90);
+    const snout = addMesh(dolphin, new THREE.SphereGeometry(1, 14, 10), dolphinMat, 0, -0.10, 2.30);
+    snout.scale.set(0.34, 0.30, 0.85);
+    const dorsal = addMesh(dolphin, new THREE.ConeGeometry(0.36, 0.78, 4), dolphinMat, 0, 0.72, -0.35);
+    dorsal.scale.set(0.24, 1, 1.05);
     dorsal.rotation.x = -0.35;
     for (const side of [-1, 1]) {
       const flipper = addMesh(dolphin, new THREE.ConeGeometry(0.34, 1.25, 4), dolphinMat,
@@ -123,7 +123,36 @@ export function buildSeaEvents(scene) {
     tail.rotation.x = -Math.PI / 2 + 0.25;
     dolphin.visible = false;
     scene.add(dolphin);
-    dolphins.push({ group: dolphin, offset: i * 0.16, side: i % 2 ? 1 : -1, lane: 14 + (i % 3) * 3.6 });
+    dolphins.push({ group: dolphin, offset: i * 0.16, side: i % 2 ? 1 : -1, lane: 19 + (i % 3) * 4.2 });
+  }
+  // V6 Golden Rings: 6 gerbang emas melayang di jalur antar pulau.
+  // Berlayar menembus tengahnya = +250, cincin berubah hijau.
+  const rings = [];
+  for (let i = 0; i < 6; i++) {
+    const angle = i * (Math.PI / 3) - 0.30;
+    const ringX = Math.cos(angle) * 252;
+    const ringZ = Math.sin(angle) * 252;
+    const ringGroup = new THREE.Group();
+    ringGroup.position.set(ringX, 7.5, ringZ);
+    ringGroup.rotation.y = -angle;
+    const torus = addMesh(ringGroup, new THREE.TorusGeometry(7.4, 0.58, 12, 44),
+      standardMaterial(0xffc94d, 0.32, { emissive: 0xcc7a12, emissiveIntensity: 1.15 }), 0, 0, 0);
+    torus.castShadow = true;
+    const innerGlow = addMesh(ringGroup, new THREE.CircleGeometry(7.0, 36),
+      new THREE.MeshBasicMaterial({ color: 0xffe9a8, transparent: true, opacity: 0.13,
+        blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide }), 0, 0, 0);
+    innerGlow.renderOrder = 2;
+    for (const side of [-1, 1]) {
+      const post = addMesh(ringGroup, new THREE.CylinderGeometry(0.42, 0.58, 8.5, 10),
+        standardMaterial(0x8a5a34, 0.85), side * 7.4, -6.2, 0);
+      post.castShadow = true;
+      addMesh(ringGroup, new THREE.SphereGeometry(0.95, 12, 10),
+        standardMaterial(0xd94f3d, 0.7), side * 7.4, -10.2, 0);
+    }
+    const star = addMesh(ringGroup, new THREE.OctahedronGeometry(1.25, 0),
+      standardMaterial(0xfff0bc, 0.3, { emissive: 0xffb84d, emissiveIntensity: 1.8 }), 0, 9.2, 0);
+    scene.add(ringGroup);
+    rings.push({ group: ringGroup, torus, innerGlow, star, x: ringX, z: ringZ, hit: false, justHit: false, phase: i * 1.13 });
   }
   // Garis buih gust: pita putih tipis meluncur searah angin di sekitar perahu.
   const gustStreaks = [];
@@ -138,10 +167,19 @@ export function buildSeaEvents(scene) {
     gustStreaks.push({ mesh: streak, seed: i * 37.7 });
   }
   scene.add(gustGroup);
-  return { rescues, dolphins, gustStreaks, gustGroup };
+  return { rescues, dolphins, rings, gustStreaks, gustGroup };
 }
 
 export function resetSeaEvents(events) {
+  (events.rings || []).forEach((ring) => {
+    ring.hit = false;
+    ring.justHit = false;
+    ring.torus.material.color.set(0xffc94d);
+    ring.torus.material.emissive.set(0xcc7a12);
+    ring.innerGlow.material.color.set(0xffe9a8);
+    ring.innerGlow.material.opacity = 0.13;
+    ring.group.scale.setScalar(1);
+  });
   events.rescues.forEach((rescue) => {
     rescue.rescued = false;
     const parts = rescue.group.userData;
@@ -194,6 +232,29 @@ export function updateSeaEvents(events, state, time, delta) {
       }
     }
   }
+  // Golden Rings berdenyut; tembus tengah saat berlayar = hit sekali.
+  (events.rings || []).forEach((ring) => {
+    ring.group.position.y = 7.5 + Math.sin(time * 1.35 + ring.phase) * 0.65;
+    ring.star.rotation.y = time * 2.2 + ring.phase;
+    ring.star.position.y = 9.2 + Math.sin(time * 2.0 + ring.phase) * 0.5;
+    if (!ring.hit) {
+      const pulse = 1 + Math.sin(time * 2.6 + ring.phase) * 0.035;
+      ring.group.scale.setScalar(pulse);
+      ring.innerGlow.material.opacity = 0.10 + Math.sin(time * 2.6 + ring.phase) * 0.05;
+      if (state.playing && state.mode === 'boat' && Math.abs(state.boat.speed) > 2) {
+        const ringDist = Math.hypot(state.boat.position.x - ring.x, state.boat.position.z - ring.z);
+        if (ringDist < 10.5) {
+          ring.hit = true;
+          ring.justHit = true;
+          ring.torus.material.color.set(0x3ecf8e);
+          ring.torus.material.emissive.set(0x149a5c);
+          ring.innerGlow.material.color.set(0xb8ffd9);
+          ring.innerGlow.material.opacity = 0.30;
+          ring.group.scale.setScalar(1.12);
+        }
+      }
+    }
+  });
   // Lumba-lumba hanya muncul saat berlayar cukup kencang (atau shot panggung).
   const sailing = state.mode === 'boat' && (Math.abs(state.boat.speed) > 3.5 || state.shotCamera);
   const heading = state.boat.heading;
@@ -204,15 +265,15 @@ export function updateSeaEvents(events, state, time, delta) {
     if (!sailing) return;
     const cycle = ((time * 0.42 + dolphin.offset) % 1 + 1) % 1;
     const leap = Math.sin(cycle * Math.PI);
-    const along = -9 + cycle * 30;
+    const along = -2 + cycle * 34;
     const lateral = dolphin.side * dolphin.lane + Math.sin(time * 0.9 + i) * 1.2;
     dolphin.group.position.set(
       state.boat.position.x + fwdX * along + sideX * lateral,
-      -1.6 + leap * 3.9,
+      -1.9 + leap * 4.4,
       state.boat.position.z + fwdZ * along + sideZ * lateral);
     dolphin.group.rotation.y = heading;
     dolphin.group.rotation.x = -Math.cos(cycle * Math.PI) * 0.85;
-    dolphin.group.scale.setScalar(0.82);
+    dolphin.group.scale.setScalar(0.66);
   });
   // Buih gust terlihat hanya saat gust aktif; meluncur searah angin.
   const gust = state.gustStrength || 0;

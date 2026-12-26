@@ -127,8 +127,8 @@ function buildHead() {
     standardMaterial(0xdba075, 0.65), 0, 0.10, 0.44);
   nose.rotation.x = Math.PI / 2.25;
   const eyeMaterial = standardMaterial(0x241a12, 0.35);
-  const leftEye = addMesh(head, new THREE.SphereGeometry(0.082, 12, 10), eyeMaterial, -0.155, 0.30, 0.385);
-  const rightEye = addMesh(head, new THREE.SphereGeometry(0.082, 12, 10), eyeMaterial, 0.155, 0.30, 0.385);
+  const leftEye = addMesh(head, new THREE.SphereGeometry(0.095, 12, 10), eyeMaterial, -0.155, 0.28, 0.39);
+  const rightEye = addMesh(head, new THREE.SphereGeometry(0.095, 12, 10), eyeMaterial, 0.155, 0.28, 0.39);
   const glintMaterial = new THREE.MeshBasicMaterial({ color: 0xffffff });
   addMesh(head, new THREE.SphereGeometry(0.026, 8, 6), glintMaterial, -0.128, 0.345, 0.45);
   addMesh(head, new THREE.SphereGeometry(0.026, 8, 6), glintMaterial, 0.182, 0.345, 0.45);
@@ -142,9 +142,9 @@ function buildHead() {
   leftCheek.scale.set(1, 0.7, 0.55);
   const rightCheek = addMesh(head, new THREE.SphereGeometry(0.11, 10, 8), cheekMaterial, 0.26, 0.06, 0.32);
   rightCheek.scale.set(1, 0.7, 0.55);
-  const beard = addMesh(head, new THREE.SphereGeometry(0.38, 18, 14),
-    standardMaterial(0x6b4a34, 0.95), 0, -0.24, 0.12);
-  beard.scale.set(0.84, 0.95, 0.78);
+  const beard = addMesh(head, new THREE.SphereGeometry(0.36, 18, 14),
+    standardMaterial(0x7a563c, 0.95), 0, -0.34, 0.10);
+  beard.scale.set(0.80, 0.88, 0.72);
   beard.castShadow = true;
   const moustache = addMesh(head, new THREE.TorusGeometry(0.17, 0.075, 8, 16, Math.PI),
     standardMaterial(0x5a4030, 0.95), 0, -0.015, 0.40);
@@ -157,9 +157,10 @@ function buildHead() {
   addMesh(head, new THREE.SphereGeometry(0.10, 10, 8), earMaterial, -0.40, 0.16, 0);
   addMesh(head, new THREE.SphereGeometry(0.10, 10, 8), earMaterial, 0.40, 0.16, 0);
   const hatGroup = new THREE.Group();
-  hatGroup.position.y = 0.52;
+  hatGroup.position.y = 0.60;
   hatGroup.rotation.z = -0.06;
-  const brim = addMesh(hatGroup, new THREE.CylinderGeometry(0.66, 0.70, 0.09, 24),
+  hatGroup.rotation.x = -0.10;
+  const brim = addMesh(hatGroup, new THREE.CylinderGeometry(0.58, 0.62, 0.09, 24),
     standardMaterial(0x8c3b54, 0.85), 0, 0, 0);
   brim.castShadow = true;
   const crown = addMesh(hatGroup, new THREE.CylinderGeometry(0.40, 0.46, 0.52, 20),

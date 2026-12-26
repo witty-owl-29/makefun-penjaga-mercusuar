@@ -13,10 +13,10 @@ body { font-family: "Trebuchet MS", "Segoe UI", Verdana, sans-serif; color: #fff
   border: 1px solid rgba(255, 217, 160, 0.55); border-radius: 12px;
   box-shadow: 0 6px 20px rgba(58, 30, 10, 0.35); backdrop-filter: blur(3px);
 }
-#hud-top-left { top: 12px; left: 12px; padding: 7px 11px 6px; width: 284px; }
+#hud-top-left { top: 12px; left: 12px; padding: 7px 11px 6px; width: 312px; }
 #game-title { font-size: 17px; white-space: nowrap; font-weight: 900; letter-spacing: 1.2px; color: #ffe9b0; }
 #objective-line { font-size: 12px; font-weight: 700; color: #a8dcff; margin-top: 1px; white-space: nowrap; }
-#score-line { font-size: 10.5px; color: #f2e4c8; margin-top: 2px; white-space: nowrap; }
+#score-line { font-size: 10px; color: #f2e4c8; margin-top: 2px; white-space: nowrap; }
 #hud-storm {
   top: 14px; left: 50%; transform: translateX(-50%); padding: 6px 16px;
   display: flex; gap: 11px; align-items: baseline; white-space: nowrap;
@@ -44,7 +44,7 @@ body { font-family: "Trebuchet MS", "Segoe UI", Verdana, sans-serif; color: #fff
 #fuel-bar { height: 100%; width: 100%; background: linear-gradient(90deg, #2f9be8, #ffd166); }
 #controls-line { font-size: 10.5px; color: #f2e4c8; line-height: 1.35; white-space: nowrap; }
 #prompt {
-  position: fixed; z-index: 6; left: 50%; bottom: 96px; transform: translateX(-50%);
+  position: fixed; z-index: 6; left: 50%; bottom: 122px; transform: translateX(-50%);
   padding: 8px 20px; border-radius: 999px; font-size: 16px; font-weight: 900;
   color: #24344e; background: linear-gradient(180deg, #ffe9b0, #ffd166);
   box-shadow: 0 8px 24px rgba(58, 30, 10, 0.45); display: none; white-space: nowrap;
@@ -115,6 +115,6 @@ button:hover { filter: brightness(1.07); }
   border-left: 8px solid transparent; border-right: 8px solid transparent; border-bottom: 14px solid #ff7a66; }
 .map-foot { font-size: 12.5px; color: #f2e4c8; margin-top: 5px; }
 #counts-line {
-  font-size: 11px; font-weight: 700; letter-spacing: 0.4px;
+  font-size: 10.5px; font-weight: 700; letter-spacing: 0.2px;
   color: #ffd9a0; margin-top: 3px; white-space: nowrap;
 }

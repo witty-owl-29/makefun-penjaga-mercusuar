@@ -2,16 +2,17 @@
 [![rank](https://make.fun/badge/best-open-world-game-20261224-0000/witty-owl-29/makefun-penjaga-mercusuar/rank.svg)](https://make.fun/bounty/best-open-world-game-20261224-0000/leaderboard?utm_source=github&utm_medium=readme&utm_campaign=best-open-world-game-20261224-0000)
 [![reward](https://make.fun/badge/best-open-world-game-20261224-0000/witty-owl-29/makefun-penjaga-mercusuar/reward.svg)](https://make.fun/bounty/best-open-world-game-20261224-0000?utm_source=github&utm_medium=readme&utm_campaign=best-open-world-game-20261224-0000)
 
-# PENJAGA MERCUSUAR — 9 Lighthouses · 9 Islands · 3 Rescues · 1 Volcano · 1 Storm · Sail + On Foot
+# PENJAGA MERCUSUAR — 9 Lighthouses · 9 Islands · 6 Golden Rings · 3 Rescues · 1 Volcano · 1 Storm · Sail + On Foot
 
 A 3D open world for the make.fun bounty
 [best-open-world-game-20261224-0000](https://make.fun/bounty/best-open-world-game-20261224-0000).
 The lighthouse keeper crosses a ring of nine green islands around a rounded
 volcano at bright golden-hour dusk: walk each island on foot, sail between
 them along the chevron route ribbon on the blue sea, carry the fuel can,
-fill the tank, crank the ignition wheel, rescue three stranded fishing
-boats at their red SOS flares, ride periodic gust fronts while dolphins
-race the bow, and set nine beams sweeping the sea before the storm arrives.
+fill the tank, crank the ignition wheel, sail through six golden rings,
+rescue three stranded fishing boats at their red SOS flares, ride periodic
+gust fronts while dolphins race the bow, and set nine beams sweeping the
+sea before the storm arrives.
 
 ## How to play
 
@@ -20,9 +21,10 @@ race the bow, and set nine beams sweeping the sea before the storm arrives.
   press in the green zone (3x) to crank the wheel
 - **M** big map + route, **P** pause, **H** help, **N** sound
 - Systems: boat fuel + depots, shifting wind, narrow-strait current vs the
-  safer outer route, 3 SOS rescues (+400 each, towed behind you), gust fronts
-  that shove the hull, dolphins leaping alongside, named landmark
-  discoveries, storm timer, win/lose + restart
+  safer outer route, 6 golden rings (+250 each, sail through the middle),
+  3 SOS rescues (+400 each, towed behind you), gust fronts that shove the
+  hull, dolphins leaping alongside, named landmark discoveries, storm
+  timer, win/lose + restart
 
 ## Struktur
 

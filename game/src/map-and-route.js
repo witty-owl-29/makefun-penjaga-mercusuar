@@ -238,10 +238,16 @@ export function drawArchipelagoMap(canvas, state, stations, options = {}) {
       ctx.font = '800 15px Trebuchet MS, sans-serif';
       ctx.shadowColor = 'rgba(8,4,32,0.9)';
       ctx.shadowBlur = 4;
-      const labelAbove = index === 5 || index === 6;
-      const labelY = labelAbove ? my - radiusPx - 12 : my + radiusPx + 16;
-      const labelOffsets = { 2: 18, 4: 20, 5: -22, 6: -14, 7: -18 };
+      const labelY = my + radiusPx + 17;
+      const labelOffsets = { 0: 0, 1: -20, 2: 30, 3: 26, 4: 36, 5: -36, 6: -48, 7: -48, 8: 20 };
       const labelX = mx + (labelOffsets[index] || 0);
+      const labelW = ctx.measureText(ISLAND_NAMES[index]).width + 14;
+      ctx.shadowBlur = 0;
+      ctx.fillStyle = 'rgba(10,32,64,0.72)';
+      ctx.beginPath();
+      ctx.roundRect(labelX - labelW / 2, labelY - 10, labelW, 20, 10);
+      ctx.fill();
+      ctx.fillStyle = '#ffffff';
       ctx.fillText(ISLAND_NAMES[index], labelX, labelY);
       ctx.shadowBlur = 0;
     }
@@ -259,9 +265,9 @@ export function drawArchipelagoMap(canvas, state, stations, options = {}) {
     ctx.restore();
     if (options.labels && state.foundLandmarks && state.foundLandmarks.has(landmark.name)) {
       ctx.fillStyle = '#ffe9b0';
-      ctx.font = '700 12px Trebuchet MS, sans-serif';
-      ctx.textAlign = 'left';
-      ctx.fillText(landmark.name, mx + 8, my - 6);
+      ctx.strokeStyle = 'rgba(10,32,64,0.85)';
+      ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.arc(mx, my, 9, 0, Math.PI * 2); ctx.stroke();
     }
   });
   // Marker SOS rescue: titik merah berdenyut label, hijau bila sudah selamat.
@@ -281,6 +287,13 @@ export function drawArchipelagoMap(canvas, state, stations, options = {}) {
       ctx.font = '900 12px Trebuchet MS, sans-serif';
       ctx.fillText('SOS', rx, ry - 17);
     }
+  });
+  // Marker Golden Ring: lingkaran emas, hijau bila sudah ditembus.
+  (state.ringSpots || []).forEach((ring) => {
+    const [rx, ry] = toMap(ring.x, ring.z);
+    ctx.strokeStyle = ring.hit ? '#3ecf8e' : '#ffc94d';
+    ctx.lineWidth = options.labels ? 3.5 : 2.2;
+    ctx.beginPath(); ctx.arc(rx, ry, options.labels ? 8 : 5, 0, Math.PI * 2); ctx.stroke();
   });
   // Label badai menempel tepi atas peta, tidak menimpa titik pulau cincin.
   const stormBandY = oy + 4 + state.stormProgress * (options.labels ? 34 : 16);

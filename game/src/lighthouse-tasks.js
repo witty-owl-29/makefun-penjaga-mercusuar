@@ -80,11 +80,11 @@ export function buildLighthouse(index) {
     // V3: beam dua lapis (selubung lembut + inti terang) miring turun
     // menyapu permukaan laut, spot cahaya besar di ujungnya.
     const beamTilt = 0.10;
-    const cone = new THREE.Mesh(new THREE.ConeGeometry(8.6, 190, 20, 1, true), beamMaterial);
+    const cone = new THREE.Mesh(new THREE.ConeGeometry(6.4, 168, 20, 1, true), beamMaterial);
     cone.rotation.z = (side === 0 ? Math.PI / 2 : -Math.PI / 2) + (side === 0 ? beamTilt : -beamTilt);
-    cone.position.set(side === 0 ? 94 : -94, -9.5, 0);
+    cone.position.set(side === 0 ? 83 : -83, -8.4, 0);
     beamGroup.add(cone);
-    const core = new THREE.Mesh(new THREE.ConeGeometry(3.4, 186, 16, 1, true),
+    const core = new THREE.Mesh(new THREE.ConeGeometry(2.3, 164, 16, 1, true),
       new THREE.MeshBasicMaterial({ color: 0xfff3cf, transparent: true, opacity: 0.0,
         blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, fog: false }));
     core.rotation.z = cone.rotation.z;
@@ -247,10 +247,10 @@ export function setLighthouseLit(entry, lit, instant = false) {
     parts.lampGlass.material.emissive.set(0xffb84d);
     parts.lampGlass.material.emissiveIntensity = 1.9;
     parts.lampLight.intensity = 2600;
-    parts.beamMaterial.opacity = instant ? 0.16 : parts.beamMaterial.opacity;
-    parts.beamGroup.userData.halo.material.opacity = 0.26;
-    parts.beamGroup.userData.core0.material.opacity = 0.27;
-    parts.beamGroup.userData.core1.material.opacity = 0.27;
+    parts.beamMaterial.opacity = instant ? 0.05 : parts.beamMaterial.opacity;
+    parts.beamGroup.userData.halo.material.opacity = 0.14;
+    parts.beamGroup.userData.core0.material.opacity = 0.09;
+    parts.beamGroup.userData.core1.material.opacity = 0.09;
     entry.station.userData.lever.rotation.z = -0.65;
     entry.station.userData.gaugeNeedle.rotation.z = -2.1;
   } else {
@@ -265,8 +265,8 @@ export function setLighthouseLit(entry, lit, instant = false) {
     entry.station.userData.lever.rotation.z = 0.65;
     entry.station.userData.gaugeNeedle.rotation.z = 2.1;
   }
-  entry.tower.userData.beamGroup.userData.spot0.material.opacity = lit ? 0.50 : 0;
-  entry.tower.userData.beamGroup.userData.spot1.material.opacity = lit ? 0.50 : 0;
+  entry.tower.userData.beamGroup.userData.spot0.material.opacity = lit ? 0.28 : 0;
+  entry.tower.userData.beamGroup.userData.spot1.material.opacity = lit ? 0.28 : 0;
 }
 
 export function updateLighthouseBeams(stations, delta, time) {
@@ -275,7 +275,7 @@ export function updateLighthouseBeams(stations, delta, time) {
     if (entry.lit) {
       entry.beamAngle += delta * 0.42;
       parts.beamGroup.rotation.y = entry.beamAngle;
-      parts.beamMaterial.opacity = Math.min(0.16, parts.beamMaterial.opacity + delta * 0.22);
+      parts.beamMaterial.opacity = Math.min(0.05, parts.beamMaterial.opacity + delta * 0.08);
       parts.lampLight.intensity = 2500 + Math.sin(time * 2.1 + entry.index) * 260;
       entry.station.userData.wheelGroup.rotation.z += delta * 0.7;
     }

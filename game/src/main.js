@@ -94,7 +94,7 @@ const state = {
   routeFrom: new THREE.Vector3(), routeTo: null,
   fillProgress: 0, wheelNeedle: 0, ended: false, won: false,
   shotCamera: null, frozenTime: null, elapsed: 0,
-  rescuesDone: 0, rescueSpots: seaEvents.rescues,
+  rescuesDone: 0, rescueSpots: seaEvents.rescues, ringsDone: 0, ringSpots: seaEvents.rings,
   gustTimer: 26, gustActive: 0, gustStrength: 0, gustAngle: 2.25,
 };
 
@@ -178,6 +178,7 @@ function resetGame() {
   state.foundLandmarks = new Set();
   state.stormSeconds = STORM_TOTAL_SECONDS;
   state.rescuesDone = 0;
+  state.ringsDone = 0;
   state.gustTimer = 26;
   state.gustActive = 0;
   state.gustStrength = 0;
@@ -488,15 +489,16 @@ function stageShot(name) {
     stations[0].beamAngle = 0.9;
     // Rescue nelayan karam di kiri rute: flare SOS merah terbaca sekejap.
     const coverRescue = seaEvents.rescues[0];
-    coverRescue.x = 288; coverRescue.z = -31;
-    coverRescue.group.position.set(288, 0, -31);
+    coverRescue.x = 274; coverRescue.z = -68;
+    coverRescue.group.position.set(274, 0, -68);
     coverRescue.group.rotation.y = -0.55;
     state.rescuesDone = 1;
+    state.ringsDone = 2;
     state.shotCamera = {
       position: new THREE.Vector3(331, 6.4, 3),
       lookAt: new THREE.Vector3(250, 14, -60),
     };
-    setRouteBanner(hud, 'Chevron route → Tanjung Angin · 🛟 SOS rescue ahead');
+    setRouteBanner(hud, 'Chevron route → Tanjung Angin · ◎ Golden Ring ahead · 🛟 SOS rescue');
   } else if (name === 'map') {
     [0, 1].forEach((i) => { stations[i].filled = true; setLighthouseLit(stations[i], true, true); });
     state.mode = 'boat';
@@ -514,6 +516,7 @@ function stageShot(name) {
     document.getElementById('hud-bottom-right').style.display = 'none';
     state.keeperYawOffset = 1.35;
     state.rescuesDone = 1;
+    state.ringsDone = 1;
     state.boat.position.set(148, 0, -92);
     state.boat.heading = Math.atan2(251 - 148, -44 + 92);
     stations[1].beamAngle = 2.6;
@@ -540,8 +543,9 @@ function stageShot(name) {
     stations[1].beamAngle = 2.0;
     stations[8].beamAngle = 0.8;
     state.rescuesDone = 1;
-    const camPos = entry.stationPos.clone().add(new THREE.Vector3(16.2, 8.6, -15.2));
-    const look = entry.stationPos.clone().add(new THREE.Vector3(-5.2, 3.4, 0.8));
+    state.ringsDone = 2;
+    const camPos = entry.stationPos.clone().add(new THREE.Vector3(19.5, 10.5, -18.5));
+    const look = entry.stationPos.clone().add(new THREE.Vector3(-3.6, 4.6, 0.8));
     state.shotCamera = { position: camPos, lookAt: look };
     showToast(hud, 'Wheel cranks! 2/3 — one more!', 60);
     setPrompt(hud, 'E NOW — needle in the green zone! (2/3)');
@@ -557,6 +561,8 @@ function stageShot(name) {
     state.foundLandmarks = new Set(['Batu Penjaga', 'Pohon Angin', 'Gerbang Karang', 'Menara Kabut', 'Batu Layar']);
     state.keeperYawOffset = 2.15;
     state.rescuesDone = 3;
+    state.ringsDone = 6;
+    seaEvents.rings.forEach((ring) => { ring.hit = true; });
     state.gustStrength = 1;
     state.gustAngle = 2.25;
     seaEvents.rescues.forEach((rescue) => {
@@ -570,7 +576,7 @@ function stageShot(name) {
     towed.x = 304; towed.z = 170;
     towed.group.position.set(304, 0, 170);
     towed.group.rotation.y = state.boat.heading;
-    stations.forEach((entry, i) => { entry.beamAngle = i * 0.72 + 0.35; });
+    stations.forEach((entry, i) => { entry.beamAngle = [0.4, 2.3, 1.1, 2.9, 0.8, 1.9, 2.6, 0.2, 1.5][i]; });
     state.shotCamera = {
       position: new THREE.Vector3(366, 17, 196),
       lookAt: new THREE.Vector3(130, 24, -10),
@@ -662,6 +668,14 @@ function animate() {
     state.points += 400;
     audio.discovery();
     showToast(hud, '🛟 Rescued ' + rescue.name + '! +400 · ' + state.rescuesDone + '/3', 3.4);
+  });
+  seaEvents.rings.forEach((ring) => {
+    if (!ring.justHit) return;
+    ring.justHit = false;
+    state.ringsDone += 1;
+    state.points += 250;
+    audio.discovery();
+    showToast(hud, '◎ Golden Ring! +250 · ' + state.ringsDone + '/6', 3.2);
   });
   poseKeeperAndBoat(time);
   refreshTarget();

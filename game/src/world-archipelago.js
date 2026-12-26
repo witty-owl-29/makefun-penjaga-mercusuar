@@ -462,6 +462,29 @@ export function buildVolcano(scene) {
       ribbon.rotation.x = 0.62 - segT * 0.30;
     }
   }
+  // Teras hijau melingkar: garis kontur lembut memecah lereng polos.
+  [[62, 17.5, 0x3f9e6c], [46, 34.5, 0x55b57e], [31, 52.5, 0x6db98a]].forEach(([ringR, ringY, ringC]) => {
+    const terrace = addMesh(volcano, new THREE.TorusGeometry(ringR, 1.15, 8, 56),
+      standardMaterial(ringC, 0.95), 0, ringY, 0);
+    terrace.rotation.x = Math.PI / 2;
+    terrace.scale.set(1, 1, 0.55);
+  });
+  // Air terjun sisi timur: pita biru-putih menuruni lereng ke kolam buih.
+  for (let seg = 0; seg < 10; seg++) {
+    const segT = seg / 9;
+    const segDist = 24 + segT * 66;
+    const slopeT = Math.pow(Math.max(0, (98 - segDist) / 85), 1 / 0.72);
+    const segY = slopeT * 84 - 1.2;
+    const fall = addMesh(volcano, new THREE.BoxGeometry(3.4 - segT * 0.8, 0.5, 9.5),
+      standardMaterial(0xbfe6f7, 0.35, { emissive: 0x5aa8cc, emissiveIntensity: 0.55 }),
+      Math.cos(0.32) * segDist, segY, Math.sin(0.32) * segDist);
+    fall.rotation.y = -0.32 + Math.PI / 2;
+    fall.rotation.x = 0.58 - segT * 0.34;
+  }
+  const fallPool = addMesh(volcano, new THREE.CircleGeometry(10, 24),
+    new THREE.MeshBasicMaterial({ color: 0xeaf6ff, transparent: true, opacity: 0.55, depthWrite: false }),
+    Math.cos(0.32) * 96, 0.45, Math.sin(0.32) * 96);
+  fallPool.rotation.x = -Math.PI / 2;
   // Asap: lapisan pipih memanjang menyatu, makin lebar+transparan ke atas.
   for (let layer = 0; layer < 6; layer++) {
     const drift = layer * 7.5;

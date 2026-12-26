@@ -65,7 +65,7 @@ export function updateHud(hud, state, stations, wind) {
   hud.stormTimer.style.color = state.stormSeconds < 60 ? '#ff9d8a' : '#fff3cf';
   hud.litCount.textContent = 'Lighthouses ' + lit + '/9';
   hud.score.textContent = 'Discoveries ' + state.foundLandmarks.size + '/6 · Rescues '
-    + (state.rescuesDone || 0) + '/3 · Points ' + state.points
+    + (state.rescuesDone || 0) + '/3 · Rings ' + (state.ringsDone || 0) + '/6 · Points ' + state.points
     + (state.mode === 'boat' ? ' · Sailing' : ' · On foot');
   hud.fuelValue.textContent = Math.round(state.boat.fuel) + '%';
   hud.fuelBar.style.width = state.boat.fuel + '%';
@@ -104,7 +104,7 @@ export function showResultScreen(hud, won, state, stations) {
     ? 'Nine beams sweep the sea and guide every ship home. The archipelago is safe tonight.'
     : 'The storm swallowed the horizon before every beam was lit. The dark lighthouses wait for their keeper.';
   hud.resultStats.innerHTML = 'Points ' + state.points + ' · Discoveries ' + state.foundLandmarks.size + '/6'
-    + ' · Rescues ' + (state.rescuesDone || 0) + '/3'
+    + ' · Rescues ' + (state.rescuesDone || 0) + '/3 · Rings ' + (state.ringsDone || 0) + '/6'
     + '<br>Storm left ' + formatStormClock(state.stormSeconds)
     + ' · Boat fuel ' + Math.round(state.boat.fuel) + '%';
   hud.result.classList.remove('hidden');
