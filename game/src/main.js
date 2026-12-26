@@ -16,6 +16,7 @@ import { grabHudElements, updateHud, showToast, hideExpiredToast, setPrompt, set
 import { createAudioAmbience } from './audio-ambience.js';
 import { createInputControls } from './input-controls.js';
 import { buildArchipelagoLife, updateArchipelagoLife } from './archipelago-life.js';
+import { buildSeaEvents, updateSeaEvents, resetSeaEvents } from './sea-events.js';
 
 const params = new URLSearchParams(window.location.search);
 const shotMode = params.get('shot');
@@ -27,7 +28,7 @@ renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.35));
 renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
-renderer.toneMappingExposure = 1.17;
+renderer.toneMappingExposure = 1.22;
 renderer.outputColorSpace = THREE.SRGBColorSpace;
 
 const scene = new THREE.Scene();
@@ -68,10 +69,12 @@ buildDistantSailboats(scene);
 const landmarks = buildLandmarkMarkers(scene, islands);
 const stations = placeLighthouses(scene, islands);
 const keeper = buildKeeper();
+keeper.scale.setScalar(1.14);
 scene.add(keeper);
 const boatMesh = buildKeeperBoat();
-boatMesh.scale.setScalar(1.27);
+boatMesh.scale.setScalar(1.44);
 const archipelagoLife = buildArchipelagoLife(scene, islands);
+const seaEvents = buildSeaEvents(scene);
 scene.add(boatMesh);
 const route = buildGlowingRoute(scene);
 const stormWall = buildStormWall(scene);
@@ -91,6 +94,8 @@ const state = {
   routeFrom: new THREE.Vector3(), routeTo: null,
   fillProgress: 0, wheelNeedle: 0, ended: false, won: false,
   shotCamera: null, frozenTime: null, elapsed: 0,
+  rescuesDone: 0, rescueSpots: seaEvents.rescues,
+  gustTimer: 26, gustActive: 0, gustStrength: 0, gustAngle: 2.25,
 };
 
 function placeKeeperAtStart() {
@@ -172,6 +177,11 @@ function resetGame() {
   state.points = 0;
   state.foundLandmarks = new Set();
   state.stormSeconds = STORM_TOTAL_SECONDS;
+  state.rescuesDone = 0;
+  state.gustTimer = 26;
+  state.gustActive = 0;
+  state.gustStrength = 0;
+  resetSeaEvents(seaEvents);
   state.ended = false;
   state.won = false;
   state.paused = false;
@@ -363,7 +373,10 @@ function updateInteractions(delta) {
   if (state.playing && !state.paused && !state.ended) {
     if (state.mode === 'boat') {
       const dockIsland = islands.find((island) => island.dockWorld.distanceTo(state.boat.position) < 20);
+      const sosNear = seaEvents.rescues.find((rescue) => !rescue.rescued
+        && Math.hypot(state.boat.position.x - rescue.x, state.boat.position.z - rescue.z) < 85);
       prompt = dockIsland ? 'E — go ashore on ' + dockIsland.name
+        : sosNear ? '🛟 SOS flare ahead — sail close to rescue ' + sosNear.name + '!'
         : 'Sail to the target lighthouse · M map';
     } else if (station && !station.lit) {
       if (state.carryingCan) prompt = 'Hold E — fill the ' + station.island.name + ' tank';
@@ -394,7 +407,7 @@ function updateInteractions(delta) {
 function poseKeeperAndBoat(time) {
   poseBoatOnWaves(boatMesh, state.boat, time);
   if (state.mode === 'boat') {
-    const offset = new THREE.Vector3(0.75, 2.78, -2.45)
+    const offset = new THREE.Vector3(0.85, 3.30, -3.35)
       .applyAxisAngle(new THREE.Vector3(0, 1, 0), state.boat.heading);
     keeper.position.copy(boatMesh.position).add(offset);
     keeper.rotation.y = state.boat.heading + (state.keeperYawOffset || 0);
@@ -453,7 +466,7 @@ resizeRenderer();
 function stageShot(name) {
   hud.menu.classList.add('hidden');
   state.playing = true;
-  state.frozenTime = 14.25;
+  state.frozenTime = 14.76;
   if (name === 'cover') {
     // V3 cover: hero perahu+penjaga BESAR kanan-depan, wajah 3/4 ke kamera,
     // mercusuar Tanjung Angin tengah, beam Pulau Ombak menyapu laut,
@@ -473,11 +486,17 @@ function stageShot(name) {
     stations[1].beamAngle = -0.55;
     stations[8].beamAngle = 1.8;
     stations[0].beamAngle = 0.9;
+    // Rescue nelayan karam di kiri rute: flare SOS merah terbaca sekejap.
+    const coverRescue = seaEvents.rescues[0];
+    coverRescue.x = 288; coverRescue.z = -31;
+    coverRescue.group.position.set(288, 0, -31);
+    coverRescue.group.rotation.y = -0.55;
+    state.rescuesDone = 1;
     state.shotCamera = {
-      position: new THREE.Vector3(333, 7.4, 9),
-      lookAt: new THREE.Vector3(248, 15, -62),
+      position: new THREE.Vector3(331, 6.4, 3),
+      lookAt: new THREE.Vector3(250, 14, -60),
     };
-    setRouteBanner(hud, 'Chevron route → Tanjung Angin · narrow strait ahead');
+    setRouteBanner(hud, 'Chevron route → Tanjung Angin · 🛟 SOS rescue ahead');
   } else if (name === 'map') {
     [0, 1].forEach((i) => { stations[i].filled = true; setLighthouseLit(stations[i], true, true); });
     state.mode = 'boat';
@@ -494,6 +513,7 @@ function stageShot(name) {
     document.getElementById('hud-storm').style.display = 'none';
     document.getElementById('hud-bottom-right').style.display = 'none';
     state.keeperYawOffset = 1.35;
+    state.rescuesDone = 1;
     state.boat.position.set(148, 0, -92);
     state.boat.heading = Math.atan2(251 - 148, -44 + 92);
     stations[1].beamAngle = 2.6;
@@ -519,8 +539,9 @@ function stageShot(name) {
     state.foundLandmarks = new Set(['Batu Penjaga', 'Pohon Angin']);
     stations[1].beamAngle = 2.0;
     stations[8].beamAngle = 0.8;
-    const camPos = entry.stationPos.clone().add(new THREE.Vector3(12.6, 6.4, -11.6));
-    const look = entry.stationPos.clone().add(new THREE.Vector3(-1.8, 3.4, 0.8));
+    state.rescuesDone = 1;
+    const camPos = entry.stationPos.clone().add(new THREE.Vector3(16.2, 8.6, -15.2));
+    const look = entry.stationPos.clone().add(new THREE.Vector3(-5.2, 3.4, 0.8));
     state.shotCamera = { position: camPos, lookAt: look };
     showToast(hud, 'Wheel cranks! 2/3 — one more!', 60);
     setPrompt(hud, 'E NOW — needle in the green zone! (2/3)');
@@ -535,10 +556,24 @@ function stageShot(name) {
     state.points = 5400;
     state.foundLandmarks = new Set(['Batu Penjaga', 'Pohon Angin', 'Gerbang Karang', 'Menara Kabut', 'Batu Layar']);
     state.keeperYawOffset = 2.15;
+    state.rescuesDone = 3;
+    state.gustStrength = 1;
+    state.gustAngle = 2.25;
+    seaEvents.rescues.forEach((rescue) => {
+      rescue.rescued = true;
+      rescue.group.userData.flare.visible = false;
+      rescue.group.userData.flareHalo.visible = false;
+      rescue.group.userData.flareColumn.visible = false;
+      rescue.group.userData.sosRing.visible = false;
+    });
+    const towed = seaEvents.rescues[0];
+    towed.x = 304; towed.z = 170;
+    towed.group.position.set(304, 0, 170);
+    towed.group.rotation.y = state.boat.heading;
     stations.forEach((entry, i) => { entry.beamAngle = i * 0.72 + 0.35; });
     state.shotCamera = {
-      position: new THREE.Vector3(374, 22, 206),
-      lookAt: new THREE.Vector3(122, 26, -14),
+      position: new THREE.Vector3(366, 17, 196),
+      lookAt: new THREE.Vector3(130, 24, -10),
     };
     showToast(hud, '✦ 9/9 LIGHTHOUSES LIT — storm held back ✦', 60);
     setRouteBanner(hud, 'Nine beams sweep the sea · every ship guided home');
@@ -593,6 +628,26 @@ function animate() {
       updateFootMovement(delta);
     }
     updateInteractions(delta);
+    // Gust front berkala: 7 detik angin kencang mendorong lambung.
+    if (state.gustActive > 0) {
+      state.gustActive -= delta;
+      state.gustStrength = Math.min(1, state.gustStrength + delta * 1.6);
+      if (state.mode === 'boat') {
+        state.boat.position.x += Math.sin(state.gustAngle) * state.gustStrength * 3.4 * delta;
+        state.boat.position.z += Math.cos(state.gustAngle) * state.gustStrength * 3.4 * delta;
+        if (controls.input.forward > 0) state.boat.speed += state.gustStrength * 1.5 * delta;
+      }
+      if (state.gustActive <= 0) state.gustTimer = 34 + Math.random() * 16;
+    } else {
+      state.gustStrength = Math.max(0, state.gustStrength - delta * 1.2);
+      state.gustTimer -= delta;
+      if (state.gustTimer <= 0) {
+        state.gustActive = 7;
+        state.gustAngle = windAt(time).angle;
+        showToast(hud, '💨 Gust front! Wind pushes the hull — ride it!', 3.0);
+        audio.wheelHit(true);
+      }
+    }
   }
   state.stormProgress = stormProgress(state);
   updateStorm(state, stormWall, Math.max(delta, 0.001), time, lightningLight);
@@ -601,6 +656,13 @@ function animate() {
   updateRainField(rainField, state.playerPosition, rainIntensity, Math.max(delta, 0.016));
   audio.setStormIntensity(state.stormProgress);
   updateArchipelagoLife(archipelagoLife, time);
+  const newlyRescued = updateSeaEvents(seaEvents, state, time, delta);
+  newlyRescued.forEach((rescue) => {
+    state.rescuesDone += 1;
+    state.points += 400;
+    audio.discovery();
+    showToast(hud, '🛟 Rescued ' + rescue.name + '! +400 · ' + state.rescuesDone + '/3', 3.4);
+  });
   poseKeeperAndBoat(time);
   refreshTarget();
   updateLighthouseBeams(stations, delta > 0 ? delta : 0.016, time);
@@ -616,7 +678,7 @@ function animate() {
 renderer.setAnimationLoop(animate);
 
 window.__PM = {
-  state, stations, islands, landmarks, controls, hud,
+  state, stations, islands, landmarks, controls, hud, seaEvents,
   start() { document.getElementById('start-button').click(); },
   pressE() { interactPress(); },
   setKey(code, down) { controls.pressKeyForTest(code, down); },

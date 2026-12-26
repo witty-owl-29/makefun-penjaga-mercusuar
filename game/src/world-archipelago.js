@@ -312,7 +312,7 @@ export function buildArchipelago(scene) {
     sign.position.set(Math.cos(signAngle) * radius * 0.52, hillHeight * 0.36, Math.sin(signAngle) * radius * 0.52);
     sign.rotation.y = -signAngle + Math.PI / 2;
     group.add(sign);
-    for (let t = 0; t < 25; t++) {
+    for (let t = 0; t < 15; t++) {
       const angle = seededRandom() * Math.PI * 2;
       const dist = radius * (0.34 + seededRandom() * 0.52);
       const x = Math.cos(angle) * dist; const z = Math.sin(angle) * dist;
@@ -330,7 +330,7 @@ export function buildArchipelago(scene) {
       tree.rotation.y = seededRandom() * Math.PI * 2;
       group.add(tree);
     }
-    for (let r = 0; r < 9; r++) {
+    for (let r = 0; r < 5; r++) {
       const angle = seededRandom() * Math.PI * 2;
       const dist = radius * (0.55 + seededRandom() * 0.48);
       const rock = addMesh(group, new THREE.DodecahedronGeometry(0.9 + seededRandom() * 1.9, 0),
@@ -348,7 +348,7 @@ export function buildArchipelago(scene) {
       stone.receiveShadow = true;
     }
     const flowerColors = [0xffd166, 0xff8fab, 0x8ff5dc, 0xf6ead0];
-    for (let f = 0; f < 24; f++) {
+    for (let f = 0; f < 10; f++) {
       const fAngle = seededRandom() * Math.PI * 2;
       const fDist = radius * (0.30 + seededRandom() * 0.55);
       const flower = addMesh(group, new THREE.SphereGeometry(0.30, 8, 7),
@@ -358,8 +358,8 @@ export function buildArchipelago(scene) {
         Math.sin(fAngle) * fDist);
       flower.scale.y = 0.75;
     }
-    for (let lamp = 0; lamp < 4; lamp++) {
-      const lampT = lamp / 3;
+    for (let lamp = 0; lamp < 2; lamp++) {
+      const lampT = lamp / 1;
       const lampSide = lamp % 2 ? 1 : -1;
       const lampDist = radius * (0.60 - lampT * 0.42);
       const lampX = Math.cos(outward) * lampDist - Math.sin(outward) * lampSide * 3.4;
@@ -436,7 +436,7 @@ export function buildVolcano(scene) {
   lavaLight.position.set(0, 92, 0);
   volcano.add(lavaLight);
   // Pohon pinus berlapis di lereng bawah-tengah, mengikuti lengkung gunung.
-  for (let t = 0; t < 70; t++) {
+  for (let t = 0; t < 30; t++) {
     const angle = seededRandom() * Math.PI * 2;
     const dist = 44 + seededRandom() * 50;
     const slopeT = Math.pow(Math.max(0, (98 - dist) / 85), 1 / 0.72);
@@ -523,8 +523,8 @@ export function buildBuoysAndBirds(scene) {
   const buoys = [];
   const buoyMaterial = standardMaterial(0xd94f3d, 0.7);
   const buoyStripe = standardMaterial(0xf6ead0, 0.7);
-  for (let i = 0; i < 18; i++) {
-    const angle = (i / 18) * Math.PI * 2 + 0.17;
+  for (let i = 0; i < 9; i++) {
+    const angle = (i / 9) * Math.PI * 2 + 0.17;
     const dist = i % 2 ? RING_RADIUS - 62 : RING_RADIUS + 64;
     const buoy = new THREE.Group();
     buoy.position.set(Math.cos(angle) * dist, 0, Math.sin(angle) * dist);
@@ -538,7 +538,7 @@ export function buildBuoysAndBirds(scene) {
   }
   const birds = [];
   const birdMaterial = new THREE.MeshBasicMaterial({ color: 0x3a2c28, side: THREE.DoubleSide });
-  for (let i = 0; i < 14; i++) {
+  for (let i = 0; i < 7; i++) {
     const bird = new THREE.Group();
     const wingGeometry = new THREE.BufferGeometry();
     wingGeometry.setAttribute('position', new THREE.Float32BufferAttribute(
@@ -609,7 +609,7 @@ export function buildLandmarkMarkers(scene, islands) {
 export function buildDistantSailboats(scene) {
   const fleet = new THREE.Group();
   const sailTints = [0xf6ead0, 0xbfe0f2, 0xffd9a0, 0xf2b8c6, 0xc9d8ff, 0xffe9b0];
-  for (let b = 0; b < 6; b++) {
+  for (let b = 0; b < 3; b++) {
     const boat = new THREE.Group();
     const angle = b * 1.07 + 0.42;
     const dist = 430 + (b % 3) * 85;

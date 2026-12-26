@@ -1,7 +1,7 @@
-// V4 lapisan kehidupan kepulauan: hutan lereng gunung, bendera dermaga,
-// peti dan tong di tiap pulau, jalur pelampung lentera antar pulau,
-// perahu layar warna-warni yang berlayar pelan, dan kawanan burung.
-// Semua bergerak halus mengikuti waktu; tidak mengubah aturan main.
+// V5 lapisan kehidupan kepulauan DIRAMPINGKAN: hutan lereng jarang,
+// dua peti + dua tong per dermaga, satu pelampung lentera per jalur,
+// tiga perahu layar jauh, satu kawanan burung tinggi. Kejernihan V3
+// kembali: hero perahu + mercusuar dominan, props hanya pendukung.
 import * as THREE from 'three';
 import { standardMaterial, addMesh } from './world-archipelago.js';
 
@@ -31,7 +31,7 @@ function slopePine(scale) {
 
 function volcanoForest(scene) {
   const forest = new THREE.Group();
-  for (let i = 0; i < 92; i++) {
+  for (let i = 0; i < 26; i++) {
     const angle = lifeRandom() * Math.PI * 2;
     const dist = 34 + lifeRandom() * 60;
     const heightFrac = Math.max(0, 1 - Math.pow(dist / 101, 1.32));
@@ -42,7 +42,7 @@ function volcanoForest(scene) {
     pine.rotation.y = lifeRandom() * Math.PI * 2;
     forest.add(pine);
   }
-  for (let i = 0; i < 26; i++) {
+  for (let i = 0; i < 8; i++) {
     const angle = lifeRandom() * Math.PI * 2;
     const dist = 88 + lifeRandom() * 26;
     const rock = addMesh(forest, new THREE.DodecahedronGeometry(1.4 + lifeRandom() * 2.2, 0),
@@ -106,13 +106,9 @@ function dockProps(island) {
       poleX, groundY + 7.35, poleZ);
     poleTops.push(new THREE.Vector3(poleX, groundY + 7.1, poleZ));
   }
-  group.add(flagString(poleTops[0], poleTops[1], 1.5));
-  const innerX = island.center.x + Math.cos(outward) * island.radius * 0.34;
-  const innerZ = island.center.z + Math.sin(outward) * island.radius * 0.34;
-  const innerY = island.hillHeight * 0.66 + 0.8;
-  group.add(flagString(poleTops[0],
-    new THREE.Vector3(innerX + sideX * 4, innerY + 5.6, innerZ + sideZ * 4), 1.9));
-  for (let i = 0; i < 5; i++) {
+  // V5: tanpa untaian bendera — dua tiang lentera saja penanda dermaga.
+  void poleTops;
+  for (let i = 0; i < 2; i++) {
     const crateX = anchorX + sideX * (3.6 + (i % 3) * 1.7) - Math.cos(outward) * (i % 2) * 1.6;
     const crateZ = anchorZ + sideZ * (3.6 + (i % 3) * 1.7) - Math.sin(outward) * (i % 2) * 1.6;
     const crate = addMesh(group, new THREE.BoxGeometry(1.35, 1.35, 1.35),
@@ -120,7 +116,7 @@ function dockProps(island) {
     crate.rotation.y = lifeRandom() * 0.9;
     crate.castShadow = true;
   }
-  for (let i = 0; i < 4; i++) {
+  for (let i = 0; i < 2; i++) {
     const barrelX = anchorX - sideX * (3.8 + i * 1.55);
     const barrelZ = anchorZ - sideZ * (3.8 + i * 1.55);
     const barrel = addMesh(group, new THREE.CylinderGeometry(0.62, 0.62, 1.5, 12),
@@ -136,7 +132,7 @@ function dockProps(island) {
 function meadowPatches(island) {
   const group = new THREE.Group();
   const petalTints = [0xffd166, 0xff8fab, 0xf6ead0, 0xff9e6b];
-  for (let patch = 0; patch < 5; patch++) {
+  for (let patch = 0; patch < 2; patch++) {
     const angle = lifeRandom() * Math.PI * 2;
     const dist = island.radius * (0.36 + lifeRandom() * 0.42);
     const centerX = island.center.x + Math.cos(angle) * dist;
@@ -167,7 +163,7 @@ function lanternLane(islands) {
   for (let i = 0; i < islands.length; i++) {
     const from = islands[i].dockWorld;
     const to = islands[(i + 1) % islands.length].dockWorld;
-    for (let step = 1; step <= 3; step++) {
+    for (let step = 2; step <= 2; step++) {
       const t = step / 4;
       const x = from.x + (to.x - from.x) * t;
       const z = from.z + (to.z - from.z) * t;
@@ -194,7 +190,7 @@ function lanternLane(islands) {
 function sailingFleet() {
   const boats = [];
   const group = new THREE.Group();
-  for (let i = 0; i < 6; i++) {
+  for (let i = 0; i < 3; i++) {
     const boat = new THREE.Group();
     const hull = addMesh(boat, new THREE.SphereGeometry(1, 16, 10),
       standardMaterial(i % 2 ? 0x7d5636 : 0x8a6238, 0.85), 0, 0.9, 0);
@@ -255,9 +251,9 @@ function birdFlocks() {
   const birdMaterial = new THREE.MeshStandardMaterial({
     color: 0x2c3444, side: THREE.DoubleSide, roughness: 0.9,
   });
-  for (let f = 0; f < 3; f++) {
+  for (let f = 0; f < 1; f++) {
     const flock = new THREE.Group();
-    for (let i = 0; i < 7; i++) {
+    for (let i = 0; i < 5; i++) {
       const bird = new THREE.Group();
       for (const side of [-1, 1]) {
         const wingShape = new THREE.Shape();

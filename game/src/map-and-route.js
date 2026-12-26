@@ -264,6 +264,24 @@ export function drawArchipelagoMap(canvas, state, stations, options = {}) {
       ctx.fillText(landmark.name, mx + 8, my - 6);
     }
   });
+  // Marker SOS rescue: titik merah berdenyut label, hijau bila sudah selamat.
+  (state.rescueSpots || []).forEach((rescue) => {
+    const [rx, ry] = toMap(rescue.x, rescue.z);
+    ctx.fillStyle = rescue.rescued ? '#3ecf8e' : '#ff4a3d';
+    ctx.strokeStyle = '#ffffff';
+    ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.arc(rx, ry, options.labels ? 9 : 5.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#ffffff';
+    ctx.font = '900 ' + (options.labels ? 10 : 7) + 'px Trebuchet MS, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(rescue.rescued ? '✓' : '!', rx, ry + 0.5);
+    if (options.labels && !rescue.rescued) {
+      ctx.fillStyle = '#ffb59d';
+      ctx.font = '900 12px Trebuchet MS, sans-serif';
+      ctx.fillText('SOS', rx, ry - 17);
+    }
+  });
   // Label badai menempel tepi atas peta, tidak menimpa titik pulau cincin.
   const stormBandY = oy + 4 + state.stormProgress * (options.labels ? 34 : 16);
   ctx.fillStyle = 'rgba(52, 64, 92, 0.90)';

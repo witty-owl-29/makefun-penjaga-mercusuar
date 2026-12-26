@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>PENJAGA MERCUSUAR — 9 Lighthouses, 9 Islands, 1 Volcano, 1 Storm</title>
+<title>PENJAGA MERCUSUAR — 9 Lighthouses, 9 Islands, 3 Rescues, 1 Volcano, 1 Storm</title>
 <link rel="stylesheet" href="style.css">
 <script type="importmap">
 { "imports": { "three": "./vendor/three.min.js" } }
@@ -18,7 +18,7 @@
   <div id="game-title">PENJAGA MERCUSUAR</div>
   <div id="objective-line">Light all 9 lighthouses before the storm</div>
   <div id="score-line">Discoveries 0/6 · Points 0</div>
-  <div id="counts-line">9 islands · 6 landmarks · 1 volcano · 1 storm</div>
+  <div id="counts-line">9 islands · 3 rescues · 1 volcano · 1 storm</div>
 </header>
 
 <div id="hud-storm" class="panel">
@@ -28,7 +28,7 @@
 </div>
 
 <div id="hud-map-box" class="panel">
-  <canvas id="minimap" width="150" height="150"></canvas>
+  <canvas id="minimap" width="132" height="132"></canvas>
   <div id="compass-line">Compass <span id="compass-dir">N</span> · <span id="wind-line">Wind SE</span></div>
 </div>
 
@@ -62,6 +62,7 @@
       <span class="legend-dot target-dot"></span> next target
       <span class="legend-dot dark-dot"></span> dark
       <span class="legend-line"></span> glowing route
+      <span class="legend-dot sos-dot"></span> SOS rescue
       <span class="legend-storm"></span> storm
     </div>
     <div class="map-foot">M / Esc close map · narrow strait is faster, with current · outer route is safer</div>
@@ -72,8 +73,9 @@
   <div class="menu-card">
     <div class="menu-kicker">OPEN WORLD · ON FOOT + SAILING · 9 ISLANDS</div>
     <h1>PENJAGA<br>MERCUSUAR</h1>
-    <p class="menu-sub">9 lighthouses, 9 islands, 1 volcano, 1 storm. Cross the ring
-    of islands around the volcano, carry fuel, crank each ignition wheel, and set
+    <p class="menu-sub">9 lighthouses, 9 islands, 3 rescues, 1 volcano, 1 storm. Cross the ring
+    of islands around the volcano, carry fuel, crank each ignition wheel, rescue
+    three stranded fishing boats, ride the gust fronts with the dolphins, and set
     nine beams sweeping the sea before the storm swallows the horizon.</p>
     <div class="menu-grid">
       <div><b>WASD</b><span>walk / sail</span></div>
@@ -105,7 +107,9 @@
     3. Press E when the needle is in the green zone, three times.<br>
     4. Board the boat at the dock (E), follow the glowing route.<br>
     5. Refuel the boat at depots; wind and current push the hull.<br>
-    6. Find the named landmarks for discovery points.</p>
+    6. Sail close to a red SOS flare to rescue stranded fishers (+400).<br>
+    7. Gust fronts shove the hull — ride them; dolphins race your bow.<br>
+    8. Find the named landmarks for discovery points.</p>
     <button id="help-close" type="button">CLOSE (H)</button>
   </div>
 </div>
